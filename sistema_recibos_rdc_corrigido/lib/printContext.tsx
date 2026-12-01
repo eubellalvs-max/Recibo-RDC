@@ -12,7 +12,7 @@ import {
   RetencaoImpostosRecibo,
 } from './types';
 import { StorageService } from './storage';
-import { imprimirViaIframe } from './printService';
+import { imprimirViaIframe, fitRdcToSingleA4Page } from './printService';
 
 export interface PrintItem {
   tipo: 'recibo' | 'rdc' | 'recibo_medico' | 'relatorio_financeiro';
@@ -172,7 +172,11 @@ export async function executarImpressaoNativa(item: PrintItem, tituloCustom?: st
     );
   }
 
-  // 3. Aguarda dois frames de renderização do browser para consolidar estilos CSS e layout
+  // 3. Se for RDC, garante ajuste proporcional automático em 1 única folha A4
+  const rdcEl = document.querySelector('#print-receipt .receipt-sheet-rdc') as HTMLElement | null;
+  const cleanupRdcScale = rdcEl ? fitRdcToSingleA4Page(document, rdcEl) : null;
+
+  // 4. Aguarda dois frames de renderização do browser para consolidar estilos CSS e layout
   await new Promise<void>((resolve) => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -181,16 +185,17 @@ export async function executarImpressaoNativa(item: PrintItem, tituloCustom?: st
     });
   });
 
-  // 4. Dispara a janela nativa de impressão / PDF do navegador
+  // 5. Dispara a janela nativa de impressão / PDF do navegador
   try {
     window.print();
   } catch (err) {
     console.error('Erro ao acionar window.print():', err);
   }
 
-  // 5. Restaura o título original após a impressão
+  // 6. Restaura o título original e limpa estilos temporários após a impressão
   const restoreTitle = () => {
     document.title = originalTitle;
+    if (cleanupRdcScale) cleanupRdcScale();
     window.removeEventListener('afterprint', restoreTitle);
   };
   window.addEventListener('afterprint', restoreTitle);

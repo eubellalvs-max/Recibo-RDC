@@ -147,7 +147,7 @@ html, body {
     overflow: visible !important;
   }
 
-  /* 4. FOLHA ESPECÍFICA DA RDC (DIMENSIONAMENTO INTEGRAL A4) */
+  /* 4. FOLHA ESPECÍFICA DA RDC (SEMPRE EM 1 ÚNICA FOLHA A4 COM DENSIDADE ADAPTATIVA) */
   .receipt-sheet-rdc,
   .print-sheet-rdc {
     box-sizing: border-box !important;
@@ -159,8 +159,12 @@ html, body {
     color: #000000 !important;
     border: 1.5px solid #000000 !important;
     border-radius: 0 !important;
-    page-break-inside: auto !important;
-    break-inside: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: 270mm !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
     box-shadow: none !important;
     transform: none !important;
     font-size: 9.5pt !important;
@@ -171,6 +175,122 @@ html, body {
   .print-sheet-rdc * {
     box-shadow: none !important;
   }
+
+  .receipt-sheet-rdc .rdc-header,
+  .receipt-sheet-rdc .rdc-section,
+  .receipt-sheet-rdc .rdc-aviso,
+  .receipt-sheet-rdc .rdc-signatures,
+  .receipt-sheet-rdc tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Nível Normal: até 10 linhas */
+  .receipt-sheet-rdc.rdc-density-normal { padding: 5mm 6mm !important; font-size: 9.5pt !important; line-height: 1.3 !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-logo { height: 44px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-org-title { font-size: 14px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-doc-subtitle { font-size: 12px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-numero-box { font-size: 13px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-header { padding-bottom: 8px !important; margin-bottom: 8px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-section { margin-bottom: 8px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-section-header { padding: 4px 10px !important; font-size: 10.5px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-section-body { padding: 8px 10px !important; font-size: 11px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-section-body > * + * { margin-top: 4px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-items-table { font-size: 10.5px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-items-table th { padding: 5px 7px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-items-table td { padding: 4px 7px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-empty-row { height: 6.5mm !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-summary-table { font-size: 10px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-summary-table th { padding: 4px 8px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-summary-table td { padding: 3px 8px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-aviso { padding: 5px 10px !important; font-size: 10px !important; margin-bottom: 8px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-signatures { padding: 10px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-signatures-header { padding-bottom: 4px !important; margin-bottom: 24px !important; font-size: 10.5px !important; }
+  .receipt-sheet-rdc.rdc-density-normal .rdc-signatures-grid { font-size: 10px !important; }
+
+  /* Nível Médio: 11 a 18 linhas (ex.: 15 despesas) */
+  .receipt-sheet-rdc.rdc-density-medium { padding: 4mm 5.5mm !important; font-size: 8.5pt !important; line-height: 1.22 !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-logo { height: 36px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-org-title { font-size: 13px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-doc-subtitle { font-size: 11px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-numero-box { font-size: 12px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-header { padding-bottom: 5px !important; margin-bottom: 5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-section { margin-bottom: 5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-section-header { padding: 3px 8px !important; font-size: 9.5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-section-body { padding: 5px 8px !important; font-size: 10px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-section-body > * + * { margin-top: 2.5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-items-table { font-size: 9.5px !important; line-height: 1.2 !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-items-table tr,
+  .receipt-sheet-rdc.rdc-density-medium .rdc-items-table td,
+  .receipt-sheet-rdc.rdc-density-medium .rdc-items-table th { font-size: inherit !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-items-table th { padding: 3.5px 5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-items-table td { padding: 2.5px 5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-summary-table { font-size: 9.2px !important; line-height: 1.2 !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-summary-table tr,
+  .receipt-sheet-rdc.rdc-density-medium .rdc-summary-table td,
+  .receipt-sheet-rdc.rdc-density-medium .rdc-summary-table th { font-size: inherit !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-summary-table th { padding: 3px 6px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-summary-table td { padding: 2px 6px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-aviso { padding: 3px 8px !important; font-size: 9px !important; margin-bottom: 5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-signatures { padding: 6px 8px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-signatures-header { padding-bottom: 3px !important; margin-bottom: 16px !important; font-size: 9.5px !important; }
+  .receipt-sheet-rdc.rdc-density-medium .rdc-signatures-grid { font-size: 9.5px !important; }
+
+  /* Nível Compacto: 19 a 30 linhas (ex.: 30 despesas) */
+  .receipt-sheet-rdc.rdc-density-compact { padding: 3mm 5mm !important; font-size: 7.5pt !important; line-height: 1.15 !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-logo { height: 28px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-org-title { font-size: 11.5px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-doc-subtitle { font-size: 10px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-numero-box { font-size: 11px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-header { padding-bottom: 4px !important; margin-bottom: 4px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-section { margin-bottom: 3px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-section-header { padding: 2px 6px !important; font-size: 8.5px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-section-body { padding: 3.5px 6px !important; font-size: 9px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-section-body > * + * { margin-top: 1.5px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-items-table { font-size: 8.5px !important; line-height: 1.15 !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-items-table tr,
+  .receipt-sheet-rdc.rdc-density-compact .rdc-items-table td,
+  .receipt-sheet-rdc.rdc-density-compact .rdc-items-table th { font-size: inherit !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-items-table th { padding: 2.5px 4px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-items-table td { padding: 1.5px 4px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-summary-table { font-size: 8.5px !important; line-height: 1.15 !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-summary-table tr,
+  .receipt-sheet-rdc.rdc-density-compact .rdc-summary-table td,
+  .receipt-sheet-rdc.rdc-density-compact .rdc-summary-table th { font-size: inherit !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-summary-table th { padding: 2px 5px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-summary-table td { padding: 1.5px 5px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-aviso { padding: 2px 6px !important; font-size: 8px !important; margin-bottom: 3px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-signatures { padding: 4px 6px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-signatures-header { padding-bottom: 2px !important; margin-bottom: 12px !important; font-size: 8.5px !important; }
+  .receipt-sheet-rdc.rdc-density-compact .rdc-signatures-grid { font-size: 8.5px !important; }
+
+  /* Nível Ultra-Compacto: acima de 30 linhas */
+  .receipt-sheet-rdc.rdc-density-ultra { padding: 2.5mm 4.5mm !important; font-size: 7pt !important; line-height: 1.12 !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-logo { height: 24px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-org-title { font-size: 11px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-doc-subtitle { font-size: 9.5px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-numero-box { font-size: 10.5px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-header { padding-bottom: 3px !important; margin-bottom: 3px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-section { margin-bottom: 2px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-section-header { padding: 1.5px 5px !important; font-size: 8px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-section-body { padding: 2.5px 5px !important; font-size: 8.5px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-section-body > * + * { margin-top: 1px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-items-table { font-size: 8px !important; line-height: 1.12 !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-items-table tr,
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-items-table td,
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-items-table th { font-size: inherit !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-items-table th { padding: 2px 4px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-items-table td { padding: 1px 4px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-summary-table { font-size: 8px !important; line-height: 1.12 !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-summary-table tr,
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-summary-table td,
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-summary-table th { font-size: inherit !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-summary-table th { padding: 1.5px 4px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-summary-table td { padding: 1px 4px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-aviso { padding: 1.5px 5px !important; font-size: 7.5px !important; margin-bottom: 2px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-signatures { padding: 3px 5px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-signatures-header { padding-bottom: 1.5px !important; margin-bottom: 10px !important; font-size: 8px !important; }
+  .receipt-sheet-rdc.rdc-density-ultra .rdc-signatures-grid { font-size: 8px !important; }
 
   /* 5. FOLHA ESPECÍFICA DO RECIBO MÉDICO (DIMENSIONAMENTO INTEGRAL A4) */
   .receipt-sheet-medico,
