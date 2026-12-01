@@ -34,7 +34,7 @@ export const UnifiedReciboMedicoPrint: React.FC<UnifiedReciboMedicoPrintProps> =
           ? 'p-3.5 sm:p-5 print:p-[7mm]'
           : 'p-4 sm:p-6 print:p-[8mm]'
       } w-full text-slate-950 font-sans leading-relaxed text-xs mx-auto ${
-        isMultiPageMedico ? 'print:block' : 'print:min-h-[274mm] print:flex print:flex-col'
+        isMultiPageMedico ? 'print-a4-multipage print:block' : 'print-a4-full'
       }`}
     >
       {/* Cabeçalho Oficial do Modelo com Logo ABEAS */}
@@ -83,7 +83,7 @@ export const UnifiedReciboMedicoPrint: React.FC<UnifiedReciboMedicoPrintProps> =
 
       <div
         className={`med-content ${
-          isMultiPageMedico ? '' : 'print:flex-1 print:flex print:flex-col print:justify-between'
+          isMultiPageMedico ? '' : 'print-body-grow'
         } text-[11px] print:text-[12.5px] text-slate-950 leading-snug print:leading-relaxed`}
       >
         <div className={isServicoLongo ? 'space-y-2 print:space-y-2.5' : 'space-y-2.5 print:space-y-3.5'}>
@@ -195,7 +195,7 @@ export const UnifiedReciboMedicoPrint: React.FC<UnifiedReciboMedicoPrintProps> =
         </div>
 
         {/* Bloco Inferior: Local, Data e Assinatura Oficial Fixa da ABEAS */}
-        <div className="print:mt-auto print:pt-5 avoid-page-break">
+        <div className="print-bottom-anchor print:pt-5 avoid-page-break">
           <div className="pt-1 text-right text-[10.5px] sm:text-[11px] print:text-[12.5px] print:mb-5 text-black font-bold">
             {med.cidade || 'Itapuranga'} - {med.uf || 'GO'}, {dataPorExtenso(data_emissao)}.
           </div>

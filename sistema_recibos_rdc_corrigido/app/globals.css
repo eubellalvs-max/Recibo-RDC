@@ -195,6 +195,47 @@ html, body {
     box-shadow: none !important;
   }
 
+  /* Preenchimento garantido da área útil A4 (190mm x 270mm) em página única e fluxo livre multipágina */
+  .receipt-sheet.print-a4-full,
+  .receipt-sheet-rdc.print-a4-full,
+  .receipt-sheet-medico.print-a4-full {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 270mm !important;
+    width: 100% !important;
+    max-width: 190mm !important;
+  }
+
+  .receipt-sheet-rdc.print-a4-full {
+    justify-content: space-between !important;
+  }
+
+  .receipt-sheet.print-a4-multipage,
+  .receipt-sheet-rdc.print-a4-multipage,
+  .receipt-sheet-medico.print-a4-multipage {
+    display: block !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 190mm !important;
+  }
+
+  .print-rdc-grow {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .print-body-grow {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  .print-bottom-anchor {
+    margin-top: auto !important;
+  }
+
   /* Quebras de página inteligentes em tabelas e blocos críticos */
   .receipt-sheet-rdc thead,
   .receipt-relatorio thead,

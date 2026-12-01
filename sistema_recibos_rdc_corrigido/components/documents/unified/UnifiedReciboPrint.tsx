@@ -47,7 +47,7 @@ export const UnifiedReciboPrint: React.FC<UnifiedReciboPrintProps> = ({
 
   const temRetencao = !!retencao_impostos?.possui_retencao;
   const isDescricaoLonga = (referente || '').length > 250;
-  const isMultiPageRecibo = (referente || '').length > 1400;
+  const isMultiPageRecibo = (referente || '').length > 1400 || (temRetencao && (referente || '').length > 850);
   const logoExibicao = logo_url || emissora?.logo_url;
   const nomeEmissora =
     emissora?.nome_fantasia || emissora?.razao_social || config?.nome_organizacao || 'Empresa Emissora';
@@ -79,7 +79,7 @@ export const UnifiedReciboPrint: React.FC<UnifiedReciboPrintProps> = ({
           ? 'p-4 sm:p-6 print:p-[8mm]'
           : 'p-6 sm:p-8 print:p-[10mm]'
       } w-full text-slate-950 font-sans leading-relaxed text-xs sm:text-sm mx-auto ${
-        isMultiPageRecibo ? 'print:block' : 'print:min-h-[274mm] print:flex print:flex-col'
+        isMultiPageRecibo ? 'print-a4-multipage print:block' : 'print-a4-full'
       }`}
     >
       {/* Cabeçalho Oficial do Recibo */}
@@ -153,10 +153,10 @@ export const UnifiedReciboPrint: React.FC<UnifiedReciboPrintProps> = ({
       {/* Corpo do Recibo */}
       <div
         className={`${
-          isMultiPageRecibo ? '' : 'print:flex-1 print:flex print:flex-col print:justify-between'
+          isMultiPageRecibo ? '' : 'print-body-grow'
         } text-xs sm:text-sm text-slate-950`}
       >
-        <div className={temRetencao || isDescricaoLonga ? 'space-y-2.5 print:space-y-3' : 'space-y-4 print:space-y-6'}>
+        <div className={temRetencao || isDescricaoLonga ? 'space-y-2.5 print:space-y-3' : 'space-y-4 print:space-y-7'}>
           <div>
             <span className="font-black block text-[10px] sm:text-[11px] print:text-xs font-sans text-slate-950 uppercase tracking-wider mb-0.5">
               RECEBEMOS DE:
@@ -188,7 +188,7 @@ export const UnifiedReciboPrint: React.FC<UnifiedReciboPrintProps> = ({
             </div>
           </div>
 
-          <div>
+          <div className={!temRetencao && !isDescricaoLonga ? 'print:min-h-[34mm]' : ''}>
             <span className="font-black block text-[10px] sm:text-[11px] print:text-xs font-sans text-slate-950 uppercase tracking-wider mb-1">
               REFERENTE A:
             </span>
@@ -198,7 +198,7 @@ export const UnifiedReciboPrint: React.FC<UnifiedReciboPrintProps> = ({
                   ? 'text-xs print:text-[12.5px] print:leading-relaxed'
                   : temRetencao
                   ? 'text-xs sm:text-sm print:text-[13px] print:leading-relaxed'
-                  : 'text-xs sm:text-sm print:text-[14px] print:leading-relaxed'
+                  : 'text-xs sm:text-sm print:text-[14.5px] print:leading-relaxed'
               }`}
             >
               {referente}
@@ -265,7 +265,7 @@ export const UnifiedReciboPrint: React.FC<UnifiedReciboPrintProps> = ({
         </div>
 
         {/* Bloco Inferior: Data, Local e Assinatura */}
-        <div className="print:mt-auto print:pt-6 avoid-page-break">
+        <div className="print-bottom-anchor print:pt-6 avoid-page-break">
           <div className={`${temRetencao || isDescricaoLonga ? 'pt-2 print:pt-2 print:mb-4' : 'pt-4 print:pt-4 print:mb-8'} text-right font-sans text-xs print:text-sm text-black font-bold`}>
             {cidade_emissao || 'Brasília/DF'}, {dataPorExtenso(data_emissao)}.
           </div>

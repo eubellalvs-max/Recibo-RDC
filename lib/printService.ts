@@ -62,15 +62,22 @@ export async function imprimirViaIframe(
       const styleSheets = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'));
       let stylesHtml = '';
       styleSheets.forEach((el) => {
-        stylesHtml += el.outerHTML;
+        if (el.tagName.toLowerCase() === 'link') {
+          const link = el as HTMLLinkElement;
+          stylesHtml += `<link rel="stylesheet" href="${link.href}" />`;
+        } else {
+          stylesHtml += el.outerHTML;
+        }
       });
 
       const pageOrientation = options.orientation === 'landscape' ? 'landscape' : 'portrait';
+      const baseOrigin = window.location.origin;
 
       const fullHtml = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
+  <base href="${baseOrigin}/" />
   <title>${options.title || 'Documento'}</title>
   ${stylesHtml}
   <style>
@@ -110,6 +117,42 @@ export async function imprimirViaIframe(
     .no-print {
       display: none !important;
     }
+    @media print {
+      .receipt-sheet.print-a4-full,
+      .receipt-sheet-rdc.print-a4-full,
+      .receipt-sheet-medico.print-a4-full {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 270mm !important;
+        width: 100% !important;
+        max-width: 190mm !important;
+      }
+      .receipt-sheet-rdc.print-a4-full {
+        justify-content: space-between !important;
+      }
+      .receipt-sheet.print-a4-multipage,
+      .receipt-sheet-rdc.print-a4-multipage,
+      .receipt-sheet-medico.print-a4-multipage {
+        display: block !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        max-width: 190mm !important;
+      }
+      .print-rdc-grow {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .print-body-grow {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+      }
+      .print-bottom-anchor {
+        margin-top: auto !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-white text-black p-0 m-0">
@@ -123,8 +166,38 @@ export async function imprimirViaIframe(
       frameDoc.write(fullHtml);
       frameDoc.close();
 
-      // Wait for iframe images to load / decode
+      // Wait for stylesheets, fonts, and images to load / decode
+      let triggered = false;
       const finalizeAndPrint = async () => {
+        if (triggered) return;
+        triggered = true;
+
+        // 1. Wait for cloned stylesheet links in iframe
+        const links = Array.from(frameDoc.querySelectorAll('link[rel="stylesheet"]')) as HTMLLinkElement[];
+        if (links.length > 0) {
+          await Promise.all(
+            links.map((link) => {
+              if (link.sheet) return Promise.resolve();
+              return new Promise<void>((linkDone) => {
+                link.addEventListener('load', () => linkDone(), { once: true });
+                link.addEventListener('error', () => linkDone(), { once: true });
+                setTimeout(linkDone, 600);
+              });
+            })
+          );
+        }
+
+        // 2. Wait for document fonts if supported
+        if (frameDoc.fonts && typeof frameDoc.fonts.ready?.then === 'function') {
+          try {
+            await Promise.race([
+              frameDoc.fonts.ready,
+              new Promise((r) => setTimeout(r, 400)),
+            ]);
+          } catch (_) {}
+        }
+
+        // 3. Wait for all images inside iframe
         const frameImages = Array.from(frameDoc.querySelectorAll('img')) as HTMLImageElement[];
         if (frameImages.length > 0) {
           await Promise.all(
@@ -139,13 +212,12 @@ export async function imprimirViaIframe(
           );
         }
 
-        // Give two rendering ticks for styles & fonts
+        // 4. Give rendering ticks for layout & CSS print evaluation
         setTimeout(() => {
           try {
             iframe.contentWindow?.focus();
             iframe.contentWindow?.print();
 
-            // Cleanup after print dialog
             const cleanup = () => {
               try {
                 iframe.remove();
@@ -160,15 +232,14 @@ export async function imprimirViaIframe(
             iframe.remove();
             resolve(false);
           }
-        }, 150);
+        }, 120);
       };
 
-      // Check if document is already ready
+      iframe.onload = () => finalizeAndPrint();
       if (frameDoc.readyState === 'complete') {
-        finalizeAndPrint();
+        setTimeout(finalizeAndPrint, 60);
       } else {
-        iframe.onload = () => finalizeAndPrint();
-        setTimeout(finalizeAndPrint, 400); // Fallback trigger
+        setTimeout(finalizeAndPrint, 600);
       }
     } catch (err) {
       console.warn('Erro ao configurar iframe de impressão:', err);

@@ -33,14 +33,19 @@ export const UnifiedRdcPrint: React.FC<UnifiedRdcPrintProps> = ({ dados, via }) 
 
   // Preenchimento equilibrado de linhas para ocupar proporcionalmente a folha A4 sem causar quebra indevida
   const itensAtuais = rdc?.itens || [];
-  const isMultiPageRdc = itensAtuais.length > 10;
-  const maxLinhasDesejadas = Math.max(8, itensAtuais.length);
+  const totalDescChars = itensAtuais.reduce((acc, it) => acc + (it.descricao?.length || 0), 0);
+  const linhasWrapEstimadas = itensAtuais.reduce(
+    (acc, it) => acc + Math.max(1, Math.ceil((it.descricao?.length || 0) / 48)),
+    0
+  );
+  const isMultiPageRdc = itensAtuais.length > 10 || linhasWrapEstimadas > 12 || totalDescChars > 750;
+  const maxLinhasDesejadas = Math.max(10, itensAtuais.length);
   const linhasVaziasCount = Math.max(0, maxLinhasDesejadas - itensAtuais.length);
 
   return (
     <div
       className={`receipt-sheet-rdc receipt-sheet print-document print-sheet-rdc print-sheet bg-white border border-slate-900 shadow-sm p-4 sm:p-5 max-w-3xl print:max-w-none print:p-[5mm] w-full text-slate-900 font-sans leading-snug text-xs mx-auto ${
-        isMultiPageRdc ? 'print:block' : 'print:min-h-[274mm] print:flex print:flex-col'
+        isMultiPageRdc ? 'print-a4-multipage print:block' : 'print-a4-full'
       }`}
     >
       {/* CABEÇALHO DO MODELO ABEAS COM LOGO AO LADO E TEXTOS */}
@@ -173,11 +178,7 @@ export const UnifiedRdcPrint: React.FC<UnifiedRdcPrintProps> = ({ dados, via }) 
       </div>
 
       {/* SEÇÃO 3: Descrição dos gastos */}
-      <div
-        className={`border border-slate-900 mb-2.5 print:mb-2 ${
-          isMultiPageRdc ? '' : 'print:flex-1 print:flex print:flex-col'
-        }`}
-      >
+      <div className="border border-slate-900 mb-2.5 print:mb-2">
         <div className="flex items-center justify-between px-2.5 py-1 print:px-3 print:py-1 bg-slate-100/90 border-b border-slate-900">
           <div className="text-[9.5px] sm:text-[10.5px] print:text-[10px]">
             <span className="font-bold">Data entrega - RDC: </span>
@@ -203,19 +204,19 @@ export const UnifiedRdcPrint: React.FC<UnifiedRdcPrintProps> = ({ dados, via }) 
           <tbody>
             {rdc.itens.map((it) => (
               <tr key={it.id} className="border-b border-slate-300 break-inside-avoid">
-                <td className="border-r border-slate-900 px-1.5 py-1 print:px-2 print:py-1.5 text-center font-mono whitespace-nowrap">
+                <td className="border-r border-slate-900 px-1.5 py-1 print:px-2 print:py-1 text-center font-mono whitespace-nowrap">
                   {it.data ? formatarDataBr(it.data) : (rdc.data_entrega_rdc ? formatarDataBr(rdc.data_entrega_rdc) : '-')}
                 </td>
-                <td className="border-r border-slate-900 px-1.5 py-1 print:px-2 print:py-1.5 text-center font-bold">
+                <td className="border-r border-slate-900 px-1.5 py-1 print:px-2 print:py-1 text-center font-bold">
                   {it.tipo_gasto}
                 </td>
-                <td className="border-r border-slate-900 px-1.5 py-1 print:px-2 print:py-1.5 text-center font-semibold">
+                <td className="border-r border-slate-900 px-1.5 py-1 print:px-2 print:py-1 text-center font-semibold">
                   {it.tipo_doc === 'Nf' ? 'NF' : it.tipo_doc}
                 </td>
-                <td className="border-r border-slate-900 px-2 py-1 print:px-2 print:py-1.5 break-words">
+                <td className="border-r border-slate-900 px-2 py-1 print:px-2 print:py-1 break-words">
                   {it.descricao}
                 </td>
-                <td className="px-2 py-1 print:px-2 print:py-1.5 text-right font-mono font-bold whitespace-nowrap">
+                <td className="px-2 py-1 print:px-2 print:py-1 text-right font-mono font-bold whitespace-nowrap">
                   {formatarMoeda(it.valor)}
                 </td>
               </tr>
