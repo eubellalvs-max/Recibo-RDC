@@ -95,7 +95,7 @@ export async function imprimirViaIframe(
       display: block !important;
       visibility: visible !important;
       width: 100% !important;
-      max-width: ${options.orientation === 'landscape' ? '275mm' : '188mm'} !important;
+      max-width: ${options.orientation === 'landscape' ? '277mm' : '190mm'} !important;
       margin: 0 auto !important;
       padding: 0 !important;
       background: #ffffff !important;

@@ -118,59 +118,53 @@ html, body {
     position: relative !important;
     box-sizing: border-box !important;
     width: 100% !important;
-    max-width: 185mm !important; /* Segurança absoluta dentro da largura A4 (190mm) */
+    max-width: 190mm !important; /* Largura útil padrão A4 (210mm - 20mm margens) */
     margin: 0 auto !important;
     padding: 0 !important;
     background: #ffffff !important;
     border: none !important;
     box-shadow: none !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
   }
 
-  /* 3. FOLHA DO RECIBO COM BORDAS PRESERVADAS E SEM CORTE (ESTRITAMENTE 1 PÁGINA A4) */
+  /* 3. FOLHA DO RECIBO COMUM (DIMENSIONAMENTO INTEGRAL A4) */
   .receipt-sheet,
   .print-sheet {
-    display: block !important;
     box-sizing: border-box !important;
     width: 100% !important;
-    max-width: 185mm !important;
+    max-width: 190mm !important;
     margin: 0 auto !important;
-    padding: 5mm 7mm !important;
+    padding: 9mm 11mm !important;
     background: #ffffff !important;
     color: #0f172a !important;
     border: 1.5px solid #000000 !important;
     border-radius: 4px !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    page-break-after: avoid !important;
-    break-after: avoid !important;
-    page-break-before: avoid !important;
-    break-before: avoid !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
     box-shadow: none !important;
     transform: none !important;
     overflow: visible !important;
   }
 
-  /* 4. FOLHA ESPECÍFICA DA RDC */
+  /* 4. FOLHA ESPECÍFICA DA RDC (DIMENSIONAMENTO INTEGRAL A4) */
   .receipt-sheet-rdc,
   .print-sheet-rdc {
-    display: block !important;
     box-sizing: border-box !important;
     width: 100% !important;
-    max-width: 188mm !important;
+    max-width: 190mm !important;
     margin: 0 auto !important;
-    padding: 4mm 5mm !important;
+    padding: 5mm 6mm !important;
     background: #ffffff !important;
     color: #000000 !important;
     border: 1.5px solid #000000 !important;
     border-radius: 0 !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
     box-shadow: none !important;
     transform: none !important;
-    font-size: 8pt !important;
-    line-height: 1.15 !important;
+    font-size: 9.5pt !important;
+    line-height: 1.3 !important;
     overflow: visible !important;
   }
 
@@ -178,25 +172,20 @@ html, body {
     box-shadow: none !important;
   }
 
-  /* 5. FOLHA ESPECÍFICA DO RECIBO MÉDICO (REC.M) - TAMANHO REAL 1 PÁGINA A4 COM MARGEM INFERIOR SEGURA */
+  /* 5. FOLHA ESPECÍFICA DO RECIBO MÉDICO (DIMENSIONAMENTO INTEGRAL A4) */
   .receipt-sheet-medico,
   .print-sheet-medico {
-    display: block !important;
     box-sizing: border-box !important;
     width: 100% !important;
-    max-width: 182mm !important;
+    max-width: 190mm !important;
     margin: 0 auto !important;
-    padding: 5mm 7mm !important;
+    padding: 8mm 10mm !important;
     background: #ffffff !important;
     color: #000000 !important;
     border: 1.5px solid #000000 !important;
     border-radius: 4px !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    page-break-after: avoid !important;
-    break-after: avoid !important;
-    page-break-before: avoid !important;
-    break-before: avoid !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
     box-shadow: none !important;
     transform: none !important;
     overflow: visible !important;
@@ -204,6 +193,21 @@ html, body {
 
   .print-sheet-medico * {
     box-shadow: none !important;
+  }
+
+  /* Quebras de página inteligentes em tabelas e blocos críticos */
+  .receipt-sheet-rdc thead,
+  .receipt-relatorio thead,
+  .receipt-relatorio-paisagem thead {
+    display: table-header-group !important;
+  }
+
+  .receipt-sheet-rdc tr,
+  .receipt-sheet tr,
+  .receipt-relatorio tr,
+  .receipt-relatorio-paisagem tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   /* 6. RELATÓRIO FINANCEIRO (TABELA ANALÍTICA MULTI-PÁGINAS FLUIDA - RETRATO E PAISAGEM) */
@@ -218,7 +222,7 @@ html, body {
   #print-receipt.receipt-relatorio-paisagem,
   .receipt.receipt-relatorio-paisagem {
     page: landscape-page !important;
-    max-width: 275mm !important;
+    max-width: 277mm !important;
     page-break-inside: auto !important;
     break-inside: auto !important;
     overflow: visible !important;
@@ -244,16 +248,12 @@ html, body {
     break-inside: avoid !important;
   }
 
-  .receipt-relatorio tr,
-  .receipt-relatorio-paisagem tr {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
   .receipt-relatorio .evitar-quebra,
   .receipt-relatorio-paisagem .evitar-quebra,
   .evitar-quebra,
-  .avoid-page-break {
+  .avoid-page-break,
+  .med-card,
+  .med-signature {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
