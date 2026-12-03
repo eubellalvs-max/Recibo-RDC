@@ -3,6 +3,13 @@
 import React from 'react';
 import { Usuario } from '@/lib/types';
 import {
+  podeAcessarCadastroEmpresas,
+  podeAcessarRelatorioGeral,
+  podeEmitirRdc,
+  podeEmitirReciboComum,
+  podeEmitirReciboMedico,
+} from '@/lib/permissions';
+import {
  LayoutDashboard,
  Building2,
  Users,
@@ -35,11 +42,19 @@ export function Sidebar({
  onOpenNovoReciboMedico,
 }: SidebarProps) {
  const isAdmin = user.perfil === 'admin';
+ const podeMedico = podeEmitirReciboMedico(user);
+ const podeRecibo = podeEmitirReciboComum(user);
+ const podeRdc = podeEmitirRdc(user);
+ const podeRelGeral = podeAcessarRelatorioGeral(user);
+ const podeEmpresas = podeAcessarCadastroEmpresas(user);
+ const possuiAlgumaEmissao = podeMedico || podeRecibo || podeRdc;
 
  return (
  <aside className="sidebar navigation w-64 bg-slate-50 border-r border-slate-200 flex flex-col shrink-0 no-print min-h-[calc(100vh-53px)] transition-colors">
  {/* Botões de Ação Primária de Emissão */}
+ {possuiAlgumaEmissao && (
  <div className="p-4 space-y-2 border-b border-slate-200 ">
+ {podeMedico && (
  <button
  onClick={onOpenNovoReciboMedico}
  className="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold flex items-center justify-start gap-2 shadow-xs transition-colors"
@@ -47,7 +62,9 @@ export function Sidebar({
  <HeartPulse className="w-4 h-4 text-emerald-200" />
  <span>Emitir Recibo Médico</span>
  </button>
+ )}
 
+ {podeRecibo && (
  <button
  onClick={onOpenNovoRecibo}
  className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center justify-start gap-2 shadow-xs transition-colors"
@@ -55,7 +72,9 @@ export function Sidebar({
  <PlusCircle className="w-4 h-4 text-emerald-400" />
  <span>Emitir Novo Recibo</span>
  </button>
+ )}
 
+ {podeRdc && (
  <button
  onClick={onOpenNovoRdc}
  className="w-full py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-lg text-xs font-semibold flex items-center justify-start gap-2 transition-colors"
@@ -63,7 +82,9 @@ export function Sidebar({
  <PlusCircle className="w-4 h-4 text-blue-500" />
  <span>Emitir Novo RDC</span>
  </button>
+ )}
  </div>
+ )}
 
  {/* Menu Principal */}
  <div className="flex-1 p-3 space-y-6 overflow-y-auto">
@@ -85,6 +106,7 @@ export function Sidebar({
  <span>Dashboard</span>
  </button>
 
+ {podeMedico && (
  <button
  onClick={() => onSelectTab('recibos-medicos')}
  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
@@ -96,6 +118,7 @@ export function Sidebar({
  <HeartPulse className="w-4 h-4 text-emerald-600 " />
  <span>Recibos Médicos</span>
  </button>
+ )}
 
  <button
  onClick={() => onSelectTab('relatorio-financeiro')}
@@ -109,8 +132,23 @@ export function Sidebar({
  <span>Relatório Financeiro</span>
  </button>
 
+ {!isAdmin && podeRelGeral && (
+ <button
+ onClick={() => onSelectTab('relatorio-financeiro-geral')}
+ className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
+ currentTab === 'relatorio-financeiro-geral'
+ ? 'bg-slate-200/70 text-slate-900 font-semibold '
+ : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 '
+ }`}
+ >
+ <FileSpreadsheet className="w-4 h-4 text-blue-600 " />
+ <span>Relatório Financeiro Geral</span>
+ </button>
+ )}
+
  {!isAdmin && (
  <>
+ {podeEmpresas && (
  <button
  onClick={() => onSelectTab('empresas')}
  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
@@ -122,6 +160,7 @@ export function Sidebar({
  <Building2 className="w-4 h-4 text-slate-500 " />
  <span>Cadastrar Empresas</span>
  </button>
+ )}
 
  <button
  onClick={() => onSelectTab('meus-documentos')}

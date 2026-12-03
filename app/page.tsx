@@ -1,8 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Usuario, Documento } from '@/lib/types';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Usuario, Documento, DadosReciboMedico } from '@/lib/types';
 import { StorageService } from '@/lib/storage';
+import {
+  podeAcessarCadastroEmpresas,
+  podeAcessarRelatorioGeral,
+  podeAcessarTab,
+  podeEmitirRdc,
+  podeEmitirReciboComum,
+  podeEmitirReciboMedico,
+  podeEmitirTipoDocumento,
+} from '@/lib/permissions';
+import { ShieldAlert, X } from 'lucide-react';
 import { LoginView } from '@/components/auth/LoginView';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -23,307 +33,492 @@ import { DocumentViewerModal } from '@/components/documents/DocumentViewerModal'
 import { PrintProvider, buildPrintItemFromDocumento, dispararImpressaoUniversal } from '@/lib/printContext';
 import { PrintLayoutArea } from '@/components/documents/unified/PrintLayoutArea';
 
+type ReciboMedicoInitData = Partial<DadosReciboMedico> & { valor?: number };
+
 export default function Home() {
- const [currentUser, setCurrentUser] = useState<Usuario | null>(() => {
- if (typeof window === 'undefined') return null;
- StorageService.init();
- return StorageService.getCurrentUser();
- });
- const [currentTab, setCurrentTab] = useState<string>('dashboard');
- const [syncTick, setSyncTick] = useState(0);
+  const [currentUser, setCurrentUser] = useState<Usuario | null>(() => {
+    if (typeof window === 'undefined') return null;
+    StorageService.init();
+    return StorageService.getCurrentUser();
+  });
+  const [currentTab, setCurrentTab] = useState<string>('dashboard');
+  const [, setSyncTick] = useState(0);
+  const [avisoAcessoNegado, setAvisoAcessoNegado] = useState<string | null>(null);
 
- useEffect(() => {
-  StorageService.init();
-  const onSync = () => {
-    setSyncTick((t) => t + 1);
+  // Modais de Criação e Edição
+  const [modalReciboAberto, setModalReciboAberto] = useState(false);
+  const [modalRdcAberto, setModalRdcAberto] = useState(false);
+  const [modalReciboMedicoAberto, setModalReciboMedicoAberto] = useState(false);
+  const [reciboMedicoInitialData, setReciboMedicoInitialData] = useState<ReciboMedicoInitData | undefined>(undefined);
+  const [documentoEmEdicao, setDocumentoEmEdicao] = useState<Documento | null>(null);
+
+  // Modais de Visualização e Sucesso
+  const [docSucesso, setDocSucesso] = useState<Documento | null>(null);
+  const [docVisualizando, setDocVisualizando] = useState<Documento | null>(null);
+
+  const atualizarUrlTab = useCallback((tab: string) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('acao');
+    if (tab === 'dashboard') {
+      url.searchParams.delete('tab');
+    } else {
+      url.searchParams.set('tab', tab);
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, []);
+
+  const sincronizarComUrl = useCallback(
+    (user: Usuario | null) => {
+      if (typeof window === 'undefined' || !user) return;
+      const url = new URL(window.location.href);
+      const tabParam = url.searchParams.get('tab');
+      const acaoParam = url.searchParams.get('acao');
+      let urlAlterada = false;
+
+      if (tabParam) {
+        if (podeAcessarTab(user, tabParam)) {
+          setCurrentTab(tabParam);
+        } else {
+          setCurrentTab('dashboard');
+          setAvisoAcessoNegado('Acesso negado: você não possui permissão para acessar a área ou relatório solicitado.');
+          url.searchParams.delete('tab');
+          urlAlterada = true;
+        }
+      }
+
+      if (acaoParam) {
+        if (acaoParam === 'novo-recibo') {
+          if (podeEmitirReciboComum(user)) {
+            setDocumentoEmEdicao(null);
+            setModalReciboAberto(true);
+          } else {
+            setAvisoAcessoNegado('Acesso negado: seu usuário não possui permissão para emitir Recibo Comum.');
+          }
+        } else if (acaoParam === 'novo-rdc') {
+          if (podeEmitirRdc(user)) {
+            setDocumentoEmEdicao(null);
+            setModalRdcAberto(true);
+          } else {
+            setAvisoAcessoNegado('Acesso negado: seu usuário não possui permissão para emitir RDC.');
+          }
+        } else if (acaoParam === 'novo-recibo-medico') {
+          if (podeEmitirReciboMedico(user)) {
+            setDocumentoEmEdicao(null);
+            setModalReciboMedicoAberto(true);
+          } else {
+            setAvisoAcessoNegado('Acesso negado: seu usuário não possui permissão para emitir Recibo Médico.');
+          }
+        }
+        url.searchParams.delete('acao');
+        urlAlterada = true;
+      }
+
+      if (urlAlterada) {
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    StorageService.init();
+
+    const onSync = () => {
+      setSyncTick((t) => t + 1);
+      const sess = StorageService.getCurrentUser();
+      if (!sess) return;
+      const atualizado = StorageService.getUsuarioById(sess.id);
+      if (!atualizado || atualizado.status !== 'ativo') {
+        StorageService.setCurrentUser(null);
+        setCurrentUser(null);
+        setCurrentTab('dashboard');
+        setModalReciboAberto(false);
+        setModalRdcAberto(false);
+        setModalReciboMedicoAberto(false);
+        return;
+      }
+      StorageService.setCurrentUser(atualizado);
+      setCurrentUser(atualizado);
+      setCurrentTab((prevTab) => {
+        if (!podeAcessarTab(atualizado, prevTab)) {
+          setAvisoAcessoNegado('Suas permissões de acesso foram atualizadas pelo administrador.');
+          atualizarUrlTab('dashboard');
+          return 'dashboard';
+        }
+        return prevTab;
+      });
+    };
+
+    window.addEventListener('storage_sync_updated', onSync);
+    return () => {
+      window.removeEventListener('storage_sync_updated', onSync);
+    };
+  }, [atualizarUrlTab]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const timer = setTimeout(() => {
+      sincronizarComUrl(currentUser);
+    }, 0);
+    const onPopState = () => {
+      sincronizarComUrl(currentUser);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [currentUser, sincronizarComUrl]);
+
+  const isMounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  const handleLoginSuccess = (user: Usuario) => {
+    setAvisoAcessoNegado(null);
+    setCurrentUser(user);
+    setCurrentTab('dashboard');
+    setTimeout(() => {
+      sincronizarComUrl(user);
+    }, 0);
   };
-  window.addEventListener('storage_sync_updated', onSync);
-  return () => {
-    window.removeEventListener('storage_sync_updated', onSync);
+
+  const handleLogout = () => {
+    StorageService.setCurrentUser(null);
+    setCurrentUser(null);
+    setCurrentTab('dashboard');
+    setAvisoAcessoNegado(null);
+    setModalReciboAberto(false);
+    setModalRdcAberto(false);
+    setModalReciboMedicoAberto(false);
+    atualizarUrlTab('dashboard');
   };
- }, []);
 
- const isMounted = React.useSyncExternalStore(
- () => () => {},
- () => true,
- () => false
- );
+  const handleAbrirNovoRecibo = () => {
+    if (!podeEmitirReciboComum(currentUser)) {
+      setAvisoAcessoNegado('Acesso negado: você não possui permissão para emitir Recibo Comum.');
+      return;
+    }
+    setAvisoAcessoNegado(null);
+    setDocumentoEmEdicao(null);
+    setModalReciboAberto(true);
+  };
 
- // Modais de Criação e Edição
- const [modalReciboAberto, setModalReciboAberto] = useState(false);
- const [modalRdcAberto, setModalRdcAberto] = useState(false);
- const [modalReciboMedicoAberto, setModalReciboMedicoAberto] = useState(false);
- const [reciboMedicoInitialData, setReciboMedicoInitialData] = useState<any>(undefined);
- const [documentoEmEdicao, setDocumentoEmEdicao] = useState<Documento | null>(null);
+  const handleAbrirNovoRdc = () => {
+    if (!podeEmitirRdc(currentUser)) {
+      setAvisoAcessoNegado('Acesso negado: você não possui permissão para emitir RDC.');
+      return;
+    }
+    setAvisoAcessoNegado(null);
+    setDocumentoEmEdicao(null);
+    setModalRdcAberto(true);
+  };
 
- // Modais de Visualização e Sucesso
- const [docSucesso, setDocSucesso] = useState<Documento | null>(null);
- const [docVisualizando, setDocVisualizando] = useState<Documento | null>(null);
+  const handleAbrirNovoReciboMedico = (initialData?: ReciboMedicoInitData) => {
+    if (!podeEmitirReciboMedico(currentUser)) {
+      setAvisoAcessoNegado('Acesso negado: você não possui permissão para emitir Recibo Médico.');
+      return;
+    }
+    setAvisoAcessoNegado(null);
+    setDocumentoEmEdicao(null);
+    setReciboMedicoInitialData(initialData);
+    setModalReciboMedicoAberto(true);
+  };
 
- const handleLoginSuccess = (user: Usuario) => {
- setCurrentUser(user);
- setCurrentTab('dashboard');
- };
+  const handleEditarDocumento = (doc: Documento) => {
+    if (!podeEmitirTipoDocumento(currentUser, doc.tipo)) {
+      setAvisoAcessoNegado('Acesso negado: você não possui permissão para editar este tipo de documento.');
+      return;
+    }
+    setAvisoAcessoNegado(null);
+    setDocVisualizando(null);
+    setDocSucesso(null);
+    setDocumentoEmEdicao(doc);
 
- const handleLogout = () => {
- StorageService.setCurrentUser(null);
- setCurrentUser(null);
- setCurrentTab('dashboard');
- };
+    if (doc.tipo === 'recibo') {
+      setModalReciboAberto(true);
+    } else if (doc.tipo === 'recibo_medico') {
+      setModalReciboMedicoAberto(true);
+    } else if (doc.tipo === 'rdc') {
+      setModalRdcAberto(true);
+    }
+  };
 
- const handleAbrirNovoRecibo = () => {
- setDocumentoEmEdicao(null);
- setModalReciboAberto(true);
- };
+  const handleEmissaoSucesso = (doc: Documento) => {
+    setModalReciboAberto(false);
+    setModalRdcAberto(false);
+    setModalReciboMedicoAberto(false);
+    setDocumentoEmEdicao(null);
+    setDocSucesso(doc);
+  };
 
- const handleAbrirNovoRdc = () => {
- setDocumentoEmEdicao(null);
- setModalRdcAberto(true);
- };
+  const handleImprimirDocumento = (doc: Documento) => {
+    setDocVisualizando(doc);
+    const item = buildPrintItemFromDocumento(doc, '1');
+    dispararImpressaoUniversal(item);
+  };
 
- const handleAbrirNovoReciboMedico = (initialData?: any) => {
- setDocumentoEmEdicao(null);
- setReciboMedicoInitialData(initialData);
- setModalReciboMedicoAberto(true);
- };
+  if (!isMounted) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-xs text-slate-500 font-medium">Carregando sistema...</div>
+      </div>
+    );
+  }
 
- const handleEditarDocumento = (doc: Documento) => {
- setDocVisualizando(null);
- setDocSucesso(null);
- setDocumentoEmEdicao(doc);
+  // Se não estiver autenticado, exibe a tela de login
+  if (!currentUser) {
+    return <LoginView onLoginSuccess={handleLoginSuccess} />;
+  }
 
- if (doc.tipo === 'recibo') {
- setModalReciboAberto(true);
- } else if (doc.tipo === 'recibo_medico') {
- setModalReciboMedicoAberto(true);
- } else if (doc.tipo === 'rdc') {
- setModalRdcAberto(true);
- }
- };
+  const isAdmin = currentUser.perfil === 'admin';
+  const podeMedico = podeEmitirReciboMedico(currentUser);
+  const podeRecibo = podeEmitirReciboComum(currentUser);
+  const podeRdc = podeEmitirRdc(currentUser);
+  const podeRelGeral = podeAcessarRelatorioGeral(currentUser);
+  const podeEmpresas = podeAcessarCadastroEmpresas(currentUser);
 
- const handleEmissaoSucesso = (doc: Documento) => {
- setModalReciboAberto(false);
- setModalRdcAberto(false);
- setModalReciboMedicoAberto(false);
- setDocumentoEmEdicao(null);
- setDocSucesso(doc);
- };
+  const handleSelectTab = (tab: string) => {
+    if (!podeAcessarTab(currentUser, tab)) {
+      setAvisoAcessoNegado('Acesso negado: você não possui permissão para acessar esta funcionalidade.');
+      setCurrentTab('dashboard');
+      atualizarUrlTab('dashboard');
+      return;
+    }
+    setAvisoAcessoNegado(null);
+    setCurrentTab(tab);
+    atualizarUrlTab(tab);
+  };
 
- const handleImprimirDocumento = (doc: Documento) => {
-   setDocVisualizando(doc);
-   const item = buildPrintItemFromDocumento(doc, '1');
-   dispararImpressaoUniversal(item);
- };
+  return (
+    <PrintProvider>
+      <div id="system-app-root" className="min-h-screen bg-slate-100 flex flex-col font-sans text-slate-900 transition-colors">
+        {/* Top Bar seguindo o Top Bar Contract */}
+        <Navbar
+          user={currentUser}
+          currentTab={currentTab}
+          onSelectTab={handleSelectTab}
+          onOpenNovoRecibo={handleAbrirNovoRecibo}
+          onOpenNovoRdc={handleAbrirNovoRdc}
+          onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
+          onLogout={handleLogout}
+        />
 
- if (!isMounted) {
- return (
- <div className="min-h-screen bg-slate-50 flex items-center justify-center">
- <div className="text-xs text-slate-500 font-medium">Carregando sistema...</div>
- </div>
- );
- }
+        <div className="flex-1 flex overflow-hidden no-print">
+          {/* Barra Lateral com navegação estrita por perfil e permissões */}
+          <Sidebar
+            user={currentUser}
+            currentTab={currentTab}
+            onSelectTab={handleSelectTab}
+            onOpenNovoRecibo={handleAbrirNovoRecibo}
+            onOpenNovoRdc={handleAbrirNovoRdc}
+            onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
+          />
 
- // Se não estiver autenticado, exibe a tela de login
- if (!currentUser) {
- return <LoginView onLoginSuccess={handleLoginSuccess} />;
- }
+          {/* Área de Conteúdo Principal */}
+          <main className="dashboard flex-1 overflow-y-auto bg-slate-50 transition-colors no-print">
+            {avisoAcessoNegado && (
+              <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
+                  <span className="font-semibold">{avisoAcessoNegado}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAvisoAcessoNegado(null)}
+                  className="p-1 text-red-500 hover:text-red-800 rounded transition-colors"
+                  aria-label="Fechar aviso"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
 
- const isAdmin = currentUser.perfil === 'admin';
+            {/* Roteamento de Abas */}
+            {currentTab === 'dashboard' && (
+              isAdmin ? (
+                <AdminDashboard
+                  onSelectTab={handleSelectTab}
+                  onOpenNovoRecibo={handleAbrirNovoRecibo}
+                  onOpenNovoRdc={handleAbrirNovoRdc}
+                  onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
+                  onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
+                  onEditarDocumento={handleEditarDocumento}
+                />
+              ) : (
+                <EmissorDashboard
+                  currentUser={currentUser}
+                  onOpenNovoRecibo={handleAbrirNovoRecibo}
+                  onOpenNovoRdc={handleAbrirNovoRdc}
+                  onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
+                  onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
+                  onEditarDocumento={handleEditarDocumento}
+                  onVerTodosDocumentos={() => handleSelectTab('meus-documentos')}
+                  onIrParaEmpresas={podeEmpresas ? () => handleSelectTab('empresas') : undefined}
+                  onIrParaRelatorioFinanceiro={() => handleSelectTab('relatorio-financeiro')}
+                  onIrParaRelatorioFinanceiroGeral={
+                    podeRelGeral ? () => handleSelectTab('relatorio-financeiro-geral') : undefined
+                  }
+                />
+              )
+            )}
 
- const handleSelectTab = (tab: string) => {
- if (!isAdmin && ['usuarios', 'emissores', 'configuracoes'].includes(tab)) {
- setCurrentTab('dashboard');
- return;
- }
- setCurrentTab(tab);
- };
+            {currentTab === 'recibos-medicos' && podeMedico && (
+              <RecibosMedicosView
+                currentUser={currentUser}
+                onVisualizar={(doc) => setDocVisualizando(doc)}
+                onEditar={handleEditarDocumento}
+                onNovoReciboMedico={handleAbrirNovoReciboMedico}
+                onIrParaRelatorioFinanceiro={() => handleSelectTab('relatorio-financeiro')}
+              />
+            )}
 
- return (
- <PrintProvider>
- <div id="system-app-root" className="min-h-screen bg-slate-100 flex flex-col font-sans text-slate-900 transition-colors">
- {/* Top Bar seguindo o Top Bar Contract */}
- <Navbar
- user={currentUser}
- currentTab={currentTab}
- onSelectTab={handleSelectTab}
- onOpenNovoRecibo={handleAbrirNovoRecibo}
- onOpenNovoRdc={handleAbrirNovoRdc}
- onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
- onLogout={handleLogout}
- />
+            {currentTab === 'relatorio-financeiro' && (
+              <RelatorioFinanceiroView
+                key="relatorio-emissor"
+                currentUser={currentUser}
+                modo={isAdmin ? 'geral' : 'emissor'}
+                onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
+                onNovoReciboMedico={podeMedico ? handleAbrirNovoReciboMedico : undefined}
+              />
+            )}
 
- <div className="flex-1 flex overflow-hidden no-print">
- {/* Barra Lateral com navegação estrita por perfil */}
- <Sidebar
- user={currentUser}
- currentTab={currentTab}
- onSelectTab={handleSelectTab}
- onOpenNovoRecibo={handleAbrirNovoRecibo}
- onOpenNovoRdc={handleAbrirNovoRdc}
- onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
- />
+            {currentTab === 'relatorio-financeiro-geral' && podeRelGeral && (
+              <RelatorioFinanceiroView
+                key="relatorio-geral"
+                currentUser={currentUser}
+                modo="geral"
+                onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
+                onNovoReciboMedico={podeMedico ? handleAbrirNovoReciboMedico : undefined}
+              />
+            )}
 
- {/* Área de Conteúdo Principal */}
- <main className="dashboard flex-1 overflow-y-auto bg-slate-50 transition-colors no-print">
- {/* Roteamento de Abas */}
- {currentTab === 'dashboard' && (
- isAdmin ? (
- <AdminDashboard
- onSelectTab={setCurrentTab}
- onOpenNovoRecibo={handleAbrirNovoRecibo}
- onOpenNovoRdc={handleAbrirNovoRdc}
- onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
- onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
- onEditarDocumento={handleEditarDocumento}
- />
- ) : (
- <EmissorDashboard
- currentUser={currentUser}
- onOpenNovoRecibo={handleAbrirNovoRecibo}
- onOpenNovoRdc={handleAbrirNovoRdc}
- onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
- onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
- onEditarDocumento={handleEditarDocumento}
- onVerTodosDocumentos={() => setCurrentTab('meus-documentos')}
- onIrParaEmpresas={() => setCurrentTab('empresas')}
- onIrParaRelatorioFinanceiro={() => setCurrentTab('relatorio-financeiro')}
- />
- )
- )}
+            {currentTab === 'empresas' && podeEmpresas && (
+              <EmpresasManagement currentUser={currentUser} />
+            )}
 
- {currentTab === 'recibos-medicos' && (
- <RecibosMedicosView
- currentUser={currentUser}
- onVisualizar={(doc) => setDocVisualizando(doc)}
- onEditar={handleEditarDocumento}
- onNovoReciboMedico={handleAbrirNovoReciboMedico}
- onIrParaRelatorioFinanceiro={() => setCurrentTab('relatorio-financeiro')}
- />
- )}
+            {currentTab === 'empresas-consulta' && podeEmpresas && (
+              <EmpresasManagement currentUser={currentUser} />
+            )}
 
- {currentTab === 'relatorio-financeiro' && (
- <RelatorioFinanceiroView
- currentUser={currentUser}
- onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
- onNovoReciboMedico={handleAbrirNovoReciboMedico}
- />
- )}
+            {currentTab === 'usuarios' && isAdmin && (
+              <UsuariosManagement currentUser={currentUser} />
+            )}
 
- {currentTab === 'empresas' && (
- <EmpresasManagement currentUser={currentUser} />
- )}
+            {currentTab === 'emissores' && isAdmin && (
+              <EmissoresPermissoes />
+            )}
 
- {currentTab === 'empresas-consulta' && (
- <EmpresasManagement currentUser={currentUser} />
- )}
+            {(currentTab === 'documentos' || currentTab === 'meus-documentos') && (
+              <MeusDocumentosView
+                currentUser={currentUser}
+                onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
+                onEditarDocumento={handleEditarDocumento}
+                onNovoRecibo={handleAbrirNovoRecibo}
+                onNovoRdc={handleAbrirNovoRdc}
+                onNovoReciboMedico={handleAbrirNovoReciboMedico}
+              />
+            )}
 
- {currentTab === 'usuarios' && isAdmin && (
- <UsuariosManagement currentUser={currentUser} />
- )}
+            {currentTab === 'configuracoes' && isAdmin && (
+              <ConfiguracoesView />
+            )}
+          </main>
+        </div>
 
- {currentTab === 'emissores' && isAdmin && (
- <EmissoresPermissoes />
- )}
+        {/* Modal: Novo Recibo ou Edição */}
+        {modalReciboAberto && podeRecibo && (
+          <NovoReciboModal
+            isOpen={modalReciboAberto}
+            onClose={() => {
+              setModalReciboAberto(false);
+              setDocumentoEmEdicao(null);
+            }}
+            currentUser={currentUser}
+            onSuccess={handleEmissaoSucesso}
+            documentoEmEdicao={documentoEmEdicao}
+          />
+        )}
 
- {(currentTab === 'documentos' || currentTab === 'meus-documentos') && (
- <MeusDocumentosView
- currentUser={currentUser}
- onVisualizarDocumento={(doc) => setDocVisualizando(doc)}
- onEditarDocumento={handleEditarDocumento}
- onNovoRecibo={handleAbrirNovoRecibo}
- onNovoRdc={handleAbrirNovoRdc}
- onNovoReciboMedico={handleAbrirNovoReciboMedico}
- />
- )}
+        {/* Modal: Novo RDC ou Edição */}
+        {modalRdcAberto && podeRdc && (
+          <NovoRdcModal
+            isOpen={modalRdcAberto}
+            onClose={() => {
+              setModalRdcAberto(false);
+              setDocumentoEmEdicao(null);
+            }}
+            currentUser={currentUser}
+            onSuccess={handleEmissaoSucesso}
+            documentoEmEdicao={documentoEmEdicao}
+          />
+        )}
 
- {currentTab === 'configuracoes' && isAdmin && (
- <ConfiguracoesView />
- )}
- </main>
- </div>
+        {/* Modal: Novo Recibo de Prestação de Serviços Médicos ou Edição */}
+        {modalReciboMedicoAberto && podeMedico && (
+          <NovoReciboMedicoModal
+            isOpen={modalReciboMedicoAberto}
+            onClose={() => {
+              setModalReciboMedicoAberto(false);
+              setReciboMedicoInitialData(undefined);
+              setDocumentoEmEdicao(null);
+            }}
+            currentUser={currentUser}
+            onSuccess={handleEmissaoSucesso}
+            initialData={reciboMedicoInitialData}
+            documentoEmEdicao={documentoEmEdicao}
+          />
+        )}
 
- {/* Modal: Novo Recibo ou Edição */}
- {modalReciboAberto && (
- <NovoReciboModal
- isOpen={modalReciboAberto}
- onClose={() => {
- setModalReciboAberto(false);
- setDocumentoEmEdicao(null);
- }}
- currentUser={currentUser}
- onSuccess={handleEmissaoSucesso}
- documentoEmEdicao={documentoEmEdicao}
- />
- )}
+        {/* Modal: Confirmação de Sucesso Pós-Emissão ou Edição */}
+        <DocumentSuccessModal
+          isOpen={!!docSucesso}
+          documento={docSucesso}
+          onClose={() => setDocSucesso(null)}
+          onVisualizar={(doc) => {
+            setDocSucesso(null);
+            setDocVisualizando(doc);
+          }}
+          onImprimir={(doc) => {
+            setDocSucesso(null);
+            handleImprimirDocumento(doc);
+          }}
+          onNovoRecibo={() => {
+            setDocSucesso(null);
+            handleAbrirNovoRecibo();
+          }}
+          onNovoRdc={() => {
+            setDocSucesso(null);
+            handleAbrirNovoRdc();
+          }}
+          onNovoReciboMedico={() => {
+            setDocSucesso(null);
+            handleAbrirNovoReciboMedico();
+          }}
+          podeNovoRecibo={podeRecibo}
+          podeNovoRdc={podeRdc}
+          podeNovoReciboMedico={podeMedico}
+        />
 
- {/* Modal: Novo RDC ou Edição */}
- {modalRdcAberto && (
- <NovoRdcModal
- isOpen={modalRdcAberto}
- onClose={() => {
- setModalRdcAberto(false);
- setDocumentoEmEdicao(null);
- }}
- currentUser={currentUser}
- onSuccess={handleEmissaoSucesso}
- documentoEmEdicao={documentoEmEdicao}
- />
- )}
+        {/* Modal: Visualizador e Impressor de Documento com Ação de Edição */}
+        <DocumentViewerModal
+          isOpen={!!docVisualizando}
+          documento={docVisualizando}
+          onClose={() => setDocVisualizando(null)}
+          onEditar={
+            docVisualizando && podeEmitirTipoDocumento(currentUser, docVisualizando.tipo)
+              ? handleEditarDocumento
+              : undefined
+          }
+        />
+      </div>
 
- {/* Modal: Novo Recibo de Prestação de Serviços Médicos ou Edição */}
- {modalReciboMedicoAberto && (
- <NovoReciboMedicoModal
- isOpen={modalReciboMedicoAberto}
- onClose={() => {
- setModalReciboMedicoAberto(false);
- setReciboMedicoInitialData(undefined);
- setDocumentoEmEdicao(null);
- }}
- currentUser={currentUser}
- onSuccess={handleEmissaoSucesso}
- initialData={reciboMedicoInitialData}
- documentoEmEdicao={documentoEmEdicao}
- />
- )}
-
- {/* Modal: Confirmação de Sucesso Pós-Emissão ou Edição */}
- <DocumentSuccessModal
- isOpen={!!docSucesso}
- documento={docSucesso}
- onClose={() => setDocSucesso(null)}
- onVisualizar={(doc) => {
- setDocSucesso(null);
- setDocVisualizando(doc);
- }}
- onImprimir={(doc) => {
- setDocSucesso(null);
- handleImprimirDocumento(doc);
- }}
- onNovoRecibo={() => {
- setDocSucesso(null);
- handleAbrirNovoRecibo();
- }}
- onNovoRdc={() => {
- setDocSucesso(null);
- handleAbrirNovoRdc();
- }}
- onNovoReciboMedico={() => {
- setDocSucesso(null);
- handleAbrirNovoReciboMedico();
- }}
- />
-
- {/* Modal: Visualizador e Impressor de Documento com Ação de Edição */}
- <DocumentViewerModal
- isOpen={!!docVisualizando}
- documento={docVisualizando}
- onClose={() => setDocVisualizando(null)}
- onEditar={handleEditarDocumento}
- />
- </div>
-
- {/* ÁREA ESPECÍFICA DE IMPRESSÃO (PRINT LAYOUT INDEPENDENTE) */}
- <PrintLayoutArea />
- </PrintProvider>
- );
+      {/* ÁREA ESPECÍFICA DE IMPRESSÃO (PRINT LAYOUT INDEPENDENTE) */}
+      <PrintLayoutArea />
+    </PrintProvider>
+  );
 }

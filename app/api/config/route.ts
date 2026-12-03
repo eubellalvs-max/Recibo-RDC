@@ -15,6 +15,15 @@ export async function GET() {
 export async function PUT(req: NextRequest) {
   try {
     const cfg = (await req.json()) as SistemaConfig;
+    const actorId = req.headers.get('x-user-id')?.trim();
+    const actor = actorId ? await ServerDb.getUsuarioById(actorId) : null;
+    const isAdmin = !!actor && actor.status === 'ativo' && actor.perfil === 'admin';
+
+    if (!isAdmin) {
+      const atual = await ServerDb.getConfig();
+      cfg.permissoes_usuarios = atual.permissoes_usuarios;
+    }
+
     const salva = await ServerDb.saveConfig(cfg);
     return NextResponse.json(salva);
   } catch (err: unknown) {

@@ -2,6 +2,13 @@
 
 import React from 'react';
 import { Usuario } from '@/lib/types';
+import {
+  podeAcessarCadastroEmpresas,
+  podeAcessarRelatorioGeral,
+  podeEmitirRdc,
+  podeEmitirReciboComum,
+  podeEmitirReciboMedico,
+} from '@/lib/permissions';
 import { LogOut, User, Building2, Plus, Sparkles } from 'lucide-react';
 
 interface NavbarProps {
@@ -24,6 +31,12 @@ export function Navbar({
  onLogout,
 }: NavbarProps) {
  const isAdmin = user.perfil === 'admin';
+ const podeMedico = podeEmitirReciboMedico(user);
+ const podeRecibo = podeEmitirReciboComum(user);
+ const podeRdc = podeEmitirRdc(user);
+ const podeRelGeral = podeAcessarRelatorioGeral(user);
+ const podeEmpresas = podeAcessarCadastroEmpresas(user);
+ const possuiAlgumaEmissao = podeMedico || podeRecibo || podeRdc;
 
  return (
  <header className="header navigation sticky top-0 z-30 flex items-center justify-between px-6 py-3 bg-white border-b border-slate-200 transition-colors no-print">
@@ -61,6 +74,7 @@ export function Navbar({
  Dashboard
  </button>
 
+ {podeMedico && (
  <button
  onClick={() => onSelectTab('recibos-medicos')}
  className={`transition-colors hover:text-slate-900 ${
@@ -69,6 +83,7 @@ export function Navbar({
  >
  Recibos Médicos
  </button>
+ )}
 
  <button
  onClick={() => onSelectTab('relatorio-financeiro')}
@@ -78,6 +93,17 @@ export function Navbar({
  >
  Relatório Financeiro
  </button>
+
+ {!isAdmin && podeRelGeral && (
+ <button
+ onClick={() => onSelectTab('relatorio-financeiro-geral')}
+ className={`transition-colors hover:text-slate-900 ${
+ currentTab === 'relatorio-financeiro-geral' ? 'text-slate-900 font-semibold' : ''
+ }`}
+ >
+ Relatório Financeiro Geral
+ </button>
+ )}
 
  {isAdmin ? (
  <>
@@ -124,6 +150,7 @@ export function Navbar({
  </>
  ) : (
  <>
+ {podeEmpresas && (
  <button
  onClick={() => onSelectTab('empresas')}
  className={`transition-colors hover:text-slate-900 ${
@@ -132,6 +159,7 @@ export function Navbar({
  >
  Empresas
  </button>
+ )}
  <button
  onClick={() => onSelectTab('meus-documentos')}
  className={`transition-colors hover:text-slate-900 ${
@@ -147,7 +175,9 @@ export function Navbar({
  {/* Zone 3: Fast Action Buttons, Theme Toggle & User Menu */}
  <div className="flex items-center gap-3">
  {/* Botões de Ação Rápida de Emissão */}
+ {possuiAlgumaEmissao && (
  <div className="hidden sm:flex items-center gap-2">
+ {podeMedico && (
  <button
  onClick={onOpenNovoReciboMedico}
  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors shadow-xs"
@@ -155,6 +185,8 @@ export function Navbar({
  <Plus className="w-3.5 h-3.5" />
  <span>Recibo Médico</span>
  </button>
+ )}
+ {podeRecibo && (
  <button
  onClick={onOpenNovoRecibo}
  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors shadow-xs"
@@ -162,6 +194,8 @@ export function Navbar({
  <Plus className="w-3.5 h-3.5" />
  <span>Novo Recibo</span>
  </button>
+ )}
+ {podeRdc && (
  <button
  onClick={onOpenNovoRdc}
  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors"
@@ -169,10 +203,12 @@ export function Navbar({
  <Plus className="w-3.5 h-3.5" />
  <span>Novo RDC</span>
  </button>
+ )}
  </div>
+ )}
 
  {/* Separador vertical */}
- <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+ {possuiAlgumaEmissao && <div className="h-5 w-px bg-slate-200 hidden sm:block" />}
 
  {/* Identificação do Usuário */}
  <div className="flex items-center gap-2 text-xs">

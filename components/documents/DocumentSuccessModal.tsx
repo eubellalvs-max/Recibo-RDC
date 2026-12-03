@@ -14,6 +14,9 @@ interface DocumentSuccessModalProps {
  onNovoRecibo: () => void;
  onNovoRdc: () => void;
  onNovoReciboMedico?: () => void;
+ podeNovoRecibo?: boolean;
+ podeNovoRdc?: boolean;
+ podeNovoReciboMedico?: boolean;
 }
 
 export function DocumentSuccessModal({
@@ -25,12 +28,20 @@ export function DocumentSuccessModal({
  onNovoRecibo,
  onNovoRdc,
  onNovoReciboMedico,
+ podeNovoRecibo = true,
+ podeNovoRdc = true,
+ podeNovoReciboMedico = true,
 }: DocumentSuccessModalProps) {
  if (!isOpen || !documento) return null;
 
  const isReciboMedico = documento.tipo === 'recibo_medico';
  const isRecibo = documento.tipo === 'recibo';
  const tituloTipo = isReciboMedico ? 'RECIBO MÉDICO' : isRecibo ? 'RECIBO' : 'RDC';
+ const podeNovoDesteTipo = isReciboMedico
+  ? podeNovoReciboMedico
+  : isRecibo
+  ? podeNovoRecibo
+  : podeNovoRdc;
 
  return (
  <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -77,7 +88,7 @@ export function DocumentSuccessModal({
  <span>{documento.updated_at ? 'CONFERIR DOCUMENTO ATUALIZADO' : 'VISUALIZAR DOCUMENTO'}</span>
  </button>
 
- <div className="grid grid-cols-2 gap-2">
+ <div className={`grid gap-2 ${podeNovoDesteTipo ? 'grid-cols-2' : 'grid-cols-1'}`}>
  <button
  onClick={() => onImprimir(documento)}
  className="py-2 px-3 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 rounded-lg transition-colors flex items-center justify-center gap-1.5"
@@ -86,7 +97,7 @@ export function DocumentSuccessModal({
  <span>IMPRIMIR / PDF</span>
  </button>
 
- {isReciboMedico ? (
+ {podeNovoDesteTipo && (isReciboMedico ? (
  <button
  onClick={onNovoReciboMedico || onNovoRecibo}
  className="py-2 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200 rounded-lg transition-colors flex items-center justify-center gap-1.5"
@@ -110,7 +121,7 @@ export function DocumentSuccessModal({
  <Plus className="w-4 h-4 text-blue-600 " />
  <span>NOVO RDC</span>
  </button>
- )}
+ ))}
  </div>
 
  <button

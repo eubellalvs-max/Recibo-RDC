@@ -12,6 +12,7 @@ import {
   RetencaoImpostosRecibo,
 } from './types';
 import { valorPorExtenso } from './extenso';
+import { normalizarPermissoes } from './permissions';
 
 export const ABEAS_FIXA = {
   razao_social: 'ABEAS - Associação Brasileira de Entidades de Assistência Social',
@@ -408,10 +409,15 @@ let writeRevision = 0;
 function enqueueWrite(endpoint: string, method: 'POST' | 'PUT' | 'DELETE', payload?: unknown) {
   if (typeof window === 'undefined') return;
   writeRevision++;
+  const actor = getSessionStorageItem<Usuario | null>(STORAGE_KEYS.CURRENT_USER, null);
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (actor?.id) {
+    headers['x-user-id'] = actor.id;
+  }
   const write = async () => {
     const response = await fetch(endpoint, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
     });
     if (!response.ok) {
@@ -471,8 +477,22 @@ export const StorageService = {
 
         setLocalStorageItem(STORAGE_KEYS.DOCUMENTOS, mergedDocs);
         setLocalStorageItem(STORAGE_KEYS.EMPRESAS, data.empresas);
+        const permissoesMap = (data.config as SistemaConfig | undefined)?.permissoes_usuarios || {};
         if (Array.isArray(data.usuarios)) {
-          setLocalStorageItem(STORAGE_KEYS.USUARIOS, data.usuarios);
+          const mergedUsuarios = (data.usuarios as Usuario[]).map((u) => ({
+            ...u,
+            permissoes: normalizarPermissoes(u.permissoes || permissoesMap[u.id], u.perfil),
+          }));
+          setLocalStorageItem(STORAGE_KEYS.USUARIOS, mergedUsuarios);
+
+          // Mantém o usuário atual da sessão sincronizado com as permissões mais recentes
+          const current = getSessionStorageItem<Usuario | null>(STORAGE_KEYS.CURRENT_USER, null);
+          if (current) {
+            const atualizado = mergedUsuarios.find((u) => u.id === current.id);
+            if (atualizado) {
+              setSessionStorageItem(STORAGE_KEYS.CURRENT_USER, atualizado);
+            }
+          }
         }
         if (data.config) {
           setLocalStorageItem(STORAGE_KEYS.CONFIG, data.config);
@@ -543,7 +563,13 @@ export const StorageService = {
 
   // --- Usuários ---
   getUsuarios(): Usuario[] {
-    return getLocalStorageItem<Usuario[]>(STORAGE_KEYS.USUARIOS, INITIAL_USUARIOS);
+    const raw = getLocalStorageItem<Usuario[]>(STORAGE_KEYS.USUARIOS, INITIAL_USUARIOS);
+    const cfg = getLocalStorageItem<SistemaConfig>(STORAGE_KEYS.CONFIG, INITIAL_CONFIG);
+    const permMap = cfg.permissoes_usuarios || {};
+    return raw.map((u) => ({
+      ...u,
+      permissoes: normalizarPermissoes(u.permissoes || permMap[u.id], u.perfil),
+    }));
   },
 
   getUsuarioById(id: string): Usuario | undefined {
@@ -551,16 +577,37 @@ export const StorageService = {
   },
 
   saveUsuario(usuario: Usuario): Usuario {
+    const permissoesNormalizadas = normalizarPermissoes(usuario.permissoes, usuario.perfil);
+    const usuarioSalvo: Usuario = {
+      ...usuario,
+      permissoes: permissoesNormalizadas,
+    };
+
     const list = this.getUsuarios();
-    const index = list.findIndex((u) => u.id === usuario.id);
+    const index = list.findIndex((u) => u.id === usuarioSalvo.id);
     if (index >= 0) {
-      list[index] = usuario;
+      list[index] = usuarioSalvo;
     } else {
-      list.unshift(usuario);
+      list.unshift(usuarioSalvo);
     }
     setLocalStorageItem(STORAGE_KEYS.USUARIOS, list);
-    apiSyncPost('/api/usuarios', usuario);
-    return usuario;
+
+    // Espelha permissões no cache local de configuração para consistência imediata
+    const cfg = getLocalStorageItem<SistemaConfig>(STORAGE_KEYS.CONFIG, INITIAL_CONFIG);
+    cfg.permissoes_usuarios = {
+      ...(cfg.permissoes_usuarios || {}),
+      [usuarioSalvo.id]: permissoesNormalizadas,
+    };
+    setLocalStorageItem(STORAGE_KEYS.CONFIG, cfg);
+
+    // Atualiza sessão local se o usuário editado estiver logado neste navegador
+    const current = getSessionStorageItem<Usuario | null>(STORAGE_KEYS.CURRENT_USER, null);
+    if (current && current.id === usuarioSalvo.id) {
+      setSessionStorageItem(STORAGE_KEYS.CURRENT_USER, usuarioSalvo);
+    }
+
+    apiSyncPost('/api/usuarios', usuarioSalvo);
+    return usuarioSalvo;
   },
 
   deleteUsuario(id: string): void {
@@ -595,6 +642,23 @@ export const StorageService = {
       list[index] = empresa;
     } else {
       list.unshift(empresa);
+      // Se um usuário não-admin com escopo restrito de empresas criar nova empresa, vinculá-la localmente ao seu escopo
+      const current = getSessionStorageItem<Usuario | null>(STORAGE_KEYS.CURRENT_USER, null);
+      if (
+        current &&
+        current.perfil !== 'admin' &&
+        Array.isArray(current.empresas_permitidas) &&
+        current.empresas_permitidas.length > 0 &&
+        !current.empresas_permitidas.includes(empresa.id)
+      ) {
+        const atualizadas = [...current.empresas_permitidas, empresa.id];
+        const currentAtualizado: Usuario = { ...current, empresas_permitidas: atualizadas };
+        setSessionStorageItem(STORAGE_KEYS.CURRENT_USER, currentAtualizado);
+        const usuariosLocais = this.getUsuarios().map((u) =>
+          u.id === current.id ? { ...u, empresas_permitidas: atualizadas } : u
+        );
+        setLocalStorageItem(STORAGE_KEYS.USUARIOS, usuariosLocais);
+      }
     }
     setLocalStorageItem(STORAGE_KEYS.EMPRESAS, list);
 

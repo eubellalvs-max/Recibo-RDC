@@ -7,6 +7,22 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const actorId = req.headers.get('x-user-id')?.trim();
+    if (!actorId) {
+      return NextResponse.json(
+        { error: 'Autenticação obrigatória para atualizar usuários e permissões.' },
+        { status: 401 }
+      );
+    }
+
+    const actor = await ServerDb.getUsuarioById(actorId);
+    if (!actor || actor.status !== 'ativo' || actor.perfil !== 'admin') {
+      return NextResponse.json(
+        { error: 'Apenas administradores ativos podem alterar usuários ou permissões.' },
+        { status: 403 }
+      );
+    }
+
     const { id } = await params;
     const usr = (await req.json()) as Usuario;
     usr.id = id;
@@ -20,10 +36,26 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const actorId = req.headers.get('x-user-id')?.trim();
+    if (!actorId) {
+      return NextResponse.json(
+        { error: 'Autenticação obrigatória para excluir usuários.' },
+        { status: 401 }
+      );
+    }
+
+    const actor = await ServerDb.getUsuarioById(actorId);
+    if (!actor || actor.status !== 'ativo' || actor.perfil !== 'admin') {
+      return NextResponse.json(
+        { error: 'Apenas administradores ativos podem excluir usuários.' },
+        { status: 403 }
+      );
+    }
+
     const { id } = await params;
     const ok = await ServerDb.deleteUsuario(id);
     return NextResponse.json({ success: ok, id });

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Empresa, TipoEmpresa, StatusEmpresa, Usuario, TipoPessoa } from '@/lib/types';
 import { StorageService } from '@/lib/storage';
+import { podeAcessarCadastroEmpresas, usuarioPodeGerenciarEmpresa } from '@/lib/permissions';
 import { mascaraCnpj, mascaraCpf, mascaraCep, mascaraTelefone, validarCnpj, validarCpf } from '@/lib/masks';
 import {
  Building2,
@@ -29,6 +30,7 @@ interface EmpresasManagementProps {
 }
 
 export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasManagementProps) {
+ const podeAcessar = podeAcessarCadastroEmpresas(currentUser);
  const [empresas, setEmpresas] = useState<Empresa[]>(() => StorageService.getEmpresas());
  const [busca, setBusca] = useState('');
  const [filtroTipo, setFiltroTipo] = useState<string>('todos');
@@ -113,6 +115,7 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
  };
 
  const abrirNovo = () => {
+ if (!podeAcessar || readOnly) return;
  setEmpresaEditando(null);
  setTipoPessoa('PJ');
  setRazaoSocial('');
@@ -138,6 +141,7 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
  };
 
  const abrirEdicao = (emp: Empresa) => {
+ if (!podeAcessar || readOnly || !usuarioPodeGerenciarEmpresa(currentUser, emp.id)) return;
  setEmpresaEditando(emp);
  const isPf = emp.tipo_pessoa === 'PF' || emp.cnpj.replace(/\D/g, '').length === 11;
  setTipoPessoa(isPf ? 'PF' : 'PJ');
@@ -166,6 +170,16 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
  const handleSalvar = (e: React.FormEvent) => {
  e.preventDefault();
  setErroForm(null);
+
+ if (!podeAcessar || readOnly) {
+ setErroForm('Você não possui permissão para acessar ou alterar o Cadastro de Empresas.');
+ return;
+ }
+
+ if (empresaEditando && !usuarioPodeGerenciarEmpresa(currentUser, empresaEditando.id)) {
+ setErroForm('Você não possui permissão para alterar esta empresa.');
+ return;
+ }
 
  const docLimpo = cnpj.replace(/\D/g, '');
 
@@ -250,6 +264,7 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
  };
 
  const handleAlternarStatus = (emp: Empresa) => {
+ if (!podeAcessar || readOnly || !usuarioPodeGerenciarEmpresa(currentUser, emp.id)) return;
  const novoStatus: StatusEmpresa = emp.status === 'ativa' ? 'inativa' : 'ativa';
  StorageService.saveEmpresa({ ...emp, status: novoStatus });
  recarregarEmpresas();
@@ -262,6 +277,7 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
 
  // Exclusão de Empresa com verificação de vínculos
  const handleSolicitarExclusao = (emp: Empresa) => {
+ if (!podeAcessar || readOnly || !usuarioPodeGerenciarEmpresa(currentUser, emp.id)) return;
  const vinculos = StorageService.verificarVinculosEmpresa(emp.id);
  setVinculosExclusao(vinculos);
  setEmpresaParaExcluir(emp);
@@ -270,6 +286,11 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
 
  const handleConfirmarExclusao = () => {
  if (!empresaParaExcluir) return;
+ if (!podeAcessar || readOnly || !usuarioPodeGerenciarEmpresa(currentUser, empresaParaExcluir.id)) {
+ setModalExcluirAberto(false);
+ setEmpresaParaExcluir(null);
+ return;
+ }
  const res = StorageService.excluirEmpresa(empresaParaExcluir.id);
  recarregarEmpresas();
  setModalExcluirAberto(false);
@@ -281,8 +302,9 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
  setTimeout(() => setFeedback(null), 7000);
  };
 
- // Filtragem (ocultando empresas excluídas logicamente a menos que busquem pelo status)
+ // Filtragem (respeitando separação por empresa e critérios de busca)
  const empresasFiltradas = empresas.filter((emp) => {
+ if (!usuarioPodeGerenciarEmpresa(currentUser, emp.id)) return false;
  const isPf = emp.tipo_pessoa === 'PF' || emp.cnpj.replace(/\D/g, '').length === 11;
  if (filtroTipoPessoa === 'PJ' && isPf) return false;
  if (filtroTipoPessoa === 'PF' && !isPf) return false;
@@ -303,6 +325,20 @@ export function EmpresasManagement({ currentUser, readOnly = false }: EmpresasMa
  }
  return true;
  });
+
+ if (!podeAcessar) {
+  return (
+   <div className="p-6 md:p-8 max-w-4xl mx-auto">
+    <div className="bg-white border border-red-200 rounded-xl p-8 text-center space-y-2 shadow-2xs">
+     <ShieldAlert className="w-8 h-8 text-red-500 mx-auto" />
+     <h2 className="text-base font-bold text-slate-900">Acesso não autorizado</h2>
+     <p className="text-xs text-slate-500">
+      Seu usuário não possui permissão para acessar o Cadastro de Empresas. Solicite liberação ao administrador.
+     </p>
+    </div>
+   </div>
+  );
+ }
 
  return (
  <div className="p-6 md:p-8 space-y-6 max-w-6xl mx-auto">

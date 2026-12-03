@@ -1,8 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Usuario, Empresa, UserRole, UserStatus } from '@/lib/types';
+import { Usuario, Empresa, UserRole, UserStatus, UserPermissions } from '@/lib/types';
 import { StorageService } from '@/lib/storage';
+import {
+  ADMIN_PERMISSIONS,
+  DEFAULT_EMISSOR_PERMISSIONS,
+  NO_PERMISSIONS,
+  normalizarPermissoes,
+} from '@/lib/permissions';
 import {
  Users,
  Plus,
@@ -47,6 +53,7 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  const [perfil, setPerfil] = useState<UserRole>('emissor');
  const [empresaId, setEmpresaId] = useState('');
  const [status, setStatus] = useState<UserStatus>('ativo');
+ const [permissoes, setPermissoes] = useState<UserPermissions>({ ...DEFAULT_EMISSOR_PERMISSIONS });
  const [erroForm, setErroForm] = useState<string | null>(null);
 
  useEffect(() => {
@@ -75,6 +82,7 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  setPerfil('emissor');
  setEmpresaId(empresas[0]?.id || '');
  setStatus('ativo');
+ setPermissoes({ ...DEFAULT_EMISSOR_PERMISSIONS });
  setErroForm(null);
  setModalAberto(true);
  };
@@ -89,13 +97,27 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  setPerfil(usr.perfil);
  setEmpresaId(usr.empresa_id || '');
  setStatus(usr.status);
+ setPermissoes(normalizarPermissoes(usr.permissoes, usr.perfil));
  setErroForm(null);
  setModalAberto(true);
+ };
+
+ const handleTogglePermissao = (chave: keyof UserPermissions) => {
+  if (perfil === 'admin') return;
+  setPermissoes((prev) => ({
+   ...prev,
+   [chave]: !prev[chave],
+  }));
  };
 
  const handleSalvar = (e: React.FormEvent) => {
  e.preventDefault();
  setErroForm(null);
+
+ if (currentUser.perfil !== 'admin') {
+  setErroForm('Apenas administradores podem cadastrar usuários ou alterar permissões.');
+  return;
+ }
 
  if (!nome.trim()) {
  setErroForm('O Nome é obrigatório.');
@@ -140,6 +162,7 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  perfil,
  empresa_id: empresaId || undefined,
  empresas_permitidas: usuarioEditando?.empresas_permitidas || (empresaId ? [empresaId] : []),
+ permissoes: normalizarPermissoes(permissoes, perfil),
  status,
  created_at: usuarioEditando ? usuarioEditando.created_at : new Date().toISOString(),
  };
@@ -210,6 +233,20 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  const emp = empresas.find((e) => e.id === id);
  return emp ? emp.nome_fantasia || emp.razao_social : 'Empresa não encontrada';
  };
+
+ if (currentUser.perfil !== 'admin') {
+  return (
+   <div className="p-8 max-w-2xl mx-auto">
+    <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center space-y-2">
+     <AlertCircle className="w-8 h-8 text-red-600 mx-auto" />
+     <h2 className="text-sm font-bold text-red-900">Acesso Restrito</h2>
+     <p className="text-xs text-red-700">
+      Apenas administradores podem gerenciar usuários e configurar permissões de acesso.
+     </p>
+    </div>
+   </div>
+  );
+ }
 
  return (
  <div className="p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
@@ -294,6 +331,7 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  <th className="px-4 py-3">E-mail</th>
  <th className="px-4 py-3">Perfil</th>
  <th className="px-4 py-3">Empresa Principal</th>
+ <th className="px-4 py-3">Permissões de Acesso</th>
  <th className="px-4 py-3 text-center">Status</th>
  <th className="px-4 py-3 text-center">Ações</th>
  </tr>
@@ -302,6 +340,7 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  {usuariosFiltrados.map((usr) => {
  const isAtivo = usr.status === 'ativo';
  const isAdmin = usr.perfil === 'admin';
+ const permsUsr = normalizarPermissoes(usr.permissoes, usr.perfil);
 
  return (
  <tr
@@ -333,8 +372,52 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  {isAdmin ? 'Administrador' : 'Emissor'}
  </span>
  </td>
- <td className="px-4 py-3 text-slate-600 max-w-[200px] truncate">
+ <td className="px-4 py-3 text-slate-600 max-w-[180px] truncate">
  {getNomeEmpresa(usr.empresa_id)}
+ </td>
+ <td className="px-4 py-3">
+ {isAdmin ? (
+  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+   Acesso Total
+  </span>
+ ) : (
+  <div className="flex flex-wrap gap-1 max-w-[230px]">
+   {permsUsr.emitir_recibo_medico && (
+    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+     Rec. Médico
+    </span>
+   )}
+   {permsUsr.emitir_recibo_comum && (
+    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+     Rec. Comum
+    </span>
+   )}
+   {permsUsr.emitir_rdc && (
+    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+     RDC
+    </span>
+   )}
+   {permsUsr.acessar_cadastro_empresas && (
+    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+     Empresas
+    </span>
+   )}
+   {permsUsr.acessar_relatorio_financeiro_geral && (
+    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+     Rel. Fin. Geral
+    </span>
+   )}
+   {!permsUsr.emitir_recibo_medico &&
+    !permsUsr.emitir_recibo_comum &&
+    !permsUsr.emitir_rdc &&
+    !permsUsr.acessar_cadastro_empresas &&
+    !permsUsr.acessar_relatorio_financeiro_geral && (
+     <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-50 text-red-600 border border-red-200">
+      Sem permissões
+     </span>
+    )}
+  </div>
+ )}
  </td>
  <td className="px-4 py-3 text-center whitespace-nowrap">
  <span
@@ -390,8 +473,8 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  {/* Modal de Cadastro / Edição de Usuário */}
  {modalAberto && (
  <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
- <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-lg w-full my-8 overflow-hidden transition-colors">
- <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 ">
+ <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-xl w-full my-6 max-h-[92vh] flex flex-col overflow-hidden transition-colors">
+ <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
  <div className="flex items-center gap-2">
  <Users className="w-5 h-5 text-slate-700 " />
  <h2 className="text-sm font-bold text-slate-900 ">
@@ -406,7 +489,7 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  </button>
  </div>
 
- <form onSubmit={handleSalvar} className="p-6 space-y-4">
+ <form onSubmit={handleSalvar} className="p-6 space-y-4 overflow-y-auto flex-1">
  {erroForm && (
  <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs flex items-center gap-2">
  <AlertCircle className="w-4 h-4 shrink-0" />
@@ -499,7 +582,13 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  </label>
  <select
  value={perfil}
- onChange={(e) => setPerfil(e.target.value as UserRole)}
+ onChange={(e) => {
+  const novoPerfil = e.target.value as UserRole;
+  setPerfil(novoPerfil);
+  if (novoPerfil === 'admin') {
+   setPermissoes({ ...ADMIN_PERMISSIONS });
+  }
+ }}
  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none"
  >
  <option value="emissor">Emissor</option>
@@ -526,8 +615,113 @@ export function UsuariosManagement({ currentUser }: UsuariosManagementProps) {
  </div>
  </div>
 
+ {/* Seção: Permissões de Acesso */}
+ <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+   <div>
+    <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+     <ShieldCheck className="w-4 h-4 text-blue-600" />
+     <span>Permissões de Acesso</span>
+    </h3>
+    <p className="text-[11px] text-slate-500 mt-0.5">
+     {perfil === 'admin'
+      ? 'Administradores possuem acesso integral a todas as funcionalidades automaticamente.'
+      : 'Habilite ou desabilite individualmente as funcionalidades disponíveis para este usuário.'}
+    </p>
+   </div>
+   {perfil !== 'admin' && (
+    <div className="flex items-center gap-2 shrink-0">
+     <button
+      type="button"
+      onClick={() => setPermissoes({ ...ADMIN_PERMISSIONS })}
+      className="text-[11px] font-semibold text-blue-700 hover:underline"
+     >
+      Marcar todas
+     </button>
+     <span className="text-slate-300">|</span>
+     <button
+      type="button"
+      onClick={() => setPermissoes({ ...NO_PERMISSIONS })}
+      className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline"
+     >
+      Desmarcar todas
+     </button>
+    </div>
+   )}
+  </div>
+
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+   {[
+    {
+     key: 'emitir_recibo_medico' as keyof UserPermissions,
+     titulo: 'Emissão de Recibo Médico',
+     descricao: 'Permite emitir e gerenciar recibos médicos particulares.',
+    },
+    {
+     key: 'emitir_recibo_comum' as keyof UserPermissions,
+     titulo: 'Emissão de Recibo Comum',
+     descricao: 'Permite emitir recibos padrão com ou sem retenção de IRRF.',
+    },
+    {
+     key: 'emitir_rdc' as keyof UserPermissions,
+     titulo: 'Emissão de RDC',
+     descricao: 'Permite emitir prestação de contas e reembolso corporativo.',
+    },
+    {
+     key: 'acessar_relatorio_financeiro_geral' as keyof UserPermissions,
+     titulo: 'Acesso ao Relatório Financeiro Geral',
+     descricao: 'Libera acesso ao relatório consolidado geral do Administrador.',
+    },
+    {
+     key: 'acessar_cadastro_empresas' as keyof UserPermissions,
+     titulo: 'Acesso ao Cadastro de Empresas',
+     descricao: 'Permite acessar e gerenciar o cadastro de empresas autorizadas.',
+    },
+   ].map((item) => {
+    const ativo = perfil === 'admin' ? true : permissoes[item.key];
+    return (
+     <label
+      key={item.key}
+      className={`flex items-start gap-2.5 p-2.5 rounded-lg border text-left transition-colors ${
+       perfil === 'admin'
+        ? 'bg-blue-50/60 border-blue-200 cursor-not-allowed opacity-85'
+        : ativo
+        ? 'bg-white border-emerald-300 shadow-2xs cursor-pointer'
+        : 'bg-white/70 border-slate-200 hover:bg-white cursor-pointer'
+      }`}
+     >
+      <input
+       type="checkbox"
+       checked={ativo}
+       disabled={perfil === 'admin'}
+       onChange={() => handleTogglePermissao(item.key)}
+       className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600"
+      />
+      <div className="flex-1 min-w-0">
+       <div className="flex items-center justify-between gap-1.5">
+        <span className="text-xs font-semibold text-slate-900 leading-tight">
+         {item.titulo}
+        </span>
+        <span
+         className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+          ativo ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
+         }`}
+        >
+         {ativo ? 'Ativo' : 'Bloqueado'}
+        </span>
+       </div>
+       <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+        {item.descricao}
+       </p>
+      </div>
+     </label>
+    );
+   })}
+  </div>
+ </div>
+
  {/* Status */}
- <div className="pt-2">
+ <div className="pt-1">
  <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-800 ">
  <input
  type="checkbox"

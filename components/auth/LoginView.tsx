@@ -26,7 +26,7 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
  setSenha('');
  };
 
- const handleSubmit = (e: React.FormEvent) => {
+ const handleSubmit = async (e: React.FormEvent) => {
  e.preventDefault();
  setErro(null);
 
@@ -38,9 +38,10 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
 
  setCarregando(true);
 
- setTimeout(() => {
- // Garantir dados inicializados
+ try {
+ // Garantir dados sincronizados do servidor (permissões, status e cadastros atualizados entre navegadores)
  StorageService.init();
+ await StorageService.syncWithServer();
  const usuarios = StorageService.getUsuarios();
 
  // Busca usuário por login
@@ -81,7 +82,10 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
  StorageService.setCurrentUser(usuarioEncontrado);
  setCarregando(false);
  onLoginSuccess(usuarioEncontrado);
- }, 250);
+ } catch {
+ setCarregando(false);
+ setErro('Não foi possível validar o acesso. Tente novamente.');
+ }
  };
 
  return (

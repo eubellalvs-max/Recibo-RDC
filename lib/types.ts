@@ -2,6 +2,14 @@ export type UserRole = 'admin' | 'emissor';
 
 export type UserStatus = 'ativo' | 'inativo';
 
+export interface UserPermissions {
+  emitir_recibo_medico: boolean;
+  emitir_recibo_comum: boolean;
+  emitir_rdc: boolean;
+  acessar_relatorio_financeiro_geral: boolean;
+  acessar_cadastro_empresas: boolean;
+}
+
 export interface Usuario {
   id: string;
   nome: string;
@@ -11,6 +19,7 @@ export interface Usuario {
   perfil: UserRole;
   empresa_id?: string;
   empresas_permitidas?: string[]; // IDs de empresas autorizadas para emissão
+  permissoes?: UserPermissions; // Permissões individuais de acesso às funcionalidades
   status: UserStatus;
   created_at: string;
 }
@@ -242,4 +251,5 @@ export interface SistemaConfig {
   tipos_gasto?: TipoGastoConfig[]; // Tipos / natureza de gastos configuráveis da RDC
   tipos_doc?: TipoDocConfig[]; // Tipos de documento configuráveis da RDC
   numeracao_fornecedores?: Record<string, number>; // Controle de numeração sequencial independente por fornecedor (empresa_id -> próximo_número)
+  permissoes_usuarios?: Record<string, UserPermissions>; // Persistência garantida das permissões individuais por usuário
 }

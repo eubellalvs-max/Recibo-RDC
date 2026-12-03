@@ -5,6 +5,7 @@ import { Usuario, Documento } from '@/lib/types';
 import { StorageService } from '@/lib/storage';
 import { formatarMoeda, formatarDataBr } from '@/lib/masks';
 import { usePrint, buildPrintItemFromDocumento } from '@/lib/printContext';
+import { podeEmitirReciboMedico } from '@/lib/permissions';
 import { CancelarDocumentoModal } from './CancelarDocumentoModal';
 import {
  HeartPulse,
@@ -39,6 +40,7 @@ export function RecibosMedicosView({
  onNovoReciboMedico,
  onIrParaRelatorioFinanceiro,
 }: RecibosMedicosViewProps) {
+ const temPermissaoMedico = podeEmitirReciboMedico(currentUser);
  const [documentos, setDocumentos] = useState<Documento[]>(() =>
  StorageService.getDocumentos().filter((d) => d.tipo === 'recibo_medico')
  );
@@ -120,6 +122,20 @@ export function RecibosMedicosView({
  const valorTotal = documentos
  .filter((d) => d.status === 'emitido')
  .reduce((acc, d) => acc + d.valor, 0);
+
+ if (!temPermissaoMedico) {
+ return (
+ <div className="p-8 max-w-2xl mx-auto">
+ <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center space-y-2">
+ <HeartPulse className="w-8 h-8 text-red-600 mx-auto" />
+ <h2 className="text-sm font-bold text-red-900">Acesso Bloqueado</h2>
+ <p className="text-xs text-red-700">
+ Você não possui permissão para acessar a emissão de Recibos Médicos.
+ </p>
+ </div>
+ </div>
+ );
+ }
 
  return (
  <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">

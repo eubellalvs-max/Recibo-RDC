@@ -6,6 +6,12 @@ import { StorageService } from '@/lib/storage';
 import { formatarMoeda, formatarDataBr } from '@/lib/masks';
 import { Search, Eye, Printer, XCircle, Filter, Calendar, Info, Edit3 } from 'lucide-react';
 import { CancelarDocumentoModal } from './CancelarDocumentoModal';
+import {
+  podeEmitirRdc,
+  podeEmitirReciboComum,
+  podeEmitirReciboMedico,
+  podeEmitirTipoDocumento,
+} from '@/lib/permissions';
 
 interface MeusDocumentosViewProps {
  currentUser: Usuario;
@@ -24,6 +30,9 @@ export function MeusDocumentosView({
  onNovoRdc,
  onNovoReciboMedico,
 }: MeusDocumentosViewProps) {
+ const podeMedico = podeEmitirReciboMedico(currentUser);
+ const podeRecibo = podeEmitirReciboComum(currentUser);
+ const podeRdc = podeEmitirRdc(currentUser);
  const [busca, setBusca] = useState('');
  const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'recibo' | 'rdc' | 'recibo_medico'>('todos');
  const [statusFiltro, setStatusFiltro] = useState<'todos' | 'emitido' | 'cancelado'>('todos');
@@ -144,7 +153,7 @@ export function MeusDocumentosView({
  </div>
 
  <div className="flex items-center gap-2">
- {onNovoReciboMedico && (
+ {podeMedico && onNovoReciboMedico && (
  <button
  onClick={onNovoReciboMedico}
  className="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-2xs transition-colors"
@@ -152,18 +161,22 @@ export function MeusDocumentosView({
  + Recibo Médico
  </button>
  )}
+ {podeRecibo && (
  <button
  onClick={onNovoRecibo}
  className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-2xs transition-colors"
  >
  + Novo Recibo
  </button>
+ )}
+ {podeRdc && (
  <button
  onClick={onNovoRdc}
  className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors"
  >
  + Novo RDC
  </button>
+ )}
  </div>
  </div>
 
@@ -387,7 +400,7 @@ export function MeusDocumentosView({
  >
  <Printer className="w-4 h-4" />
  </button>
- {!isCancelado && onEditarDocumento && (
+ {!isCancelado && onEditarDocumento && podeEmitirTipoDocumento(currentUser, doc.tipo) && (
  <button
  onClick={() => onEditarDocumento(doc)}
  className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-colors"

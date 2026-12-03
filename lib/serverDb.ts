@@ -7,6 +7,7 @@ import {
   ModeloDespesa,
 } from './types';
 import { INITIAL_CONFIG } from './storage';
+import { normalizarPermissoes } from './permissions';
 
 // Conexão Supabase configurada via variáveis de ambiente
 let supabaseClient: SupabaseClient | null = null;
@@ -93,13 +94,20 @@ export const ServerDb = {
       return d;
     });
 
+    const config = (cfgRes.data?.config as SistemaConfig) || INITIAL_CONFIG;
+    const permissoesMap = config.permissoes_usuarios || {};
+    const usuarios = ((usrRes.data as Usuario[]) || []).map((u) => ({
+      ...u,
+      permissoes: normalizarPermissoes(u.permissoes || permissoesMap[u.id], u.perfil),
+    }));
+
     // Nunca recriar cadastros ou credenciais automaticamente em consultas.
     return {
       source: 'supabase',
       empresas: empRes.data as Empresa[],
-      usuarios: usrRes.data as Usuario[],
+      usuarios,
       documentos,
-      config: (cfgRes.data?.config as SistemaConfig) || INITIAL_CONFIG,
+      config,
       modelos_despesa: modRes.data as ModeloDespesa[],
       last_updated: new Date().toISOString(),
     };
@@ -209,18 +217,64 @@ export const ServerDb = {
 
   async getUsuarioById(id: string): Promise<Usuario | null> {
     const supabase = requireDatabase();
-    const { data, error } = await supabase.from('usuarios').select('*').eq('id', id).maybeSingle();
-    if (error) {
-      throw new Error(`Erro ao consultar usuário ${id} no Supabase: ${error.message}`);
+    const [usrRes, cfgRes] = await Promise.all([
+      supabase.from('usuarios').select('*').eq('id', id).maybeSingle(),
+      supabase.from('configuracoes').select('*').eq('id', 'global').maybeSingle(),
+    ]);
+    if (usrRes.error) {
+      throw new Error(`Erro ao consultar usuário ${id} no Supabase: ${usrRes.error.message}`);
     }
-    return (data as Usuario) || null;
+    if (!usrRes.data) return null;
+    const usr = usrRes.data as Usuario;
+    const cfg = (cfgRes.data?.config as SistemaConfig | undefined) || INITIAL_CONFIG;
+    return {
+      ...usr,
+      permissoes: normalizarPermissoes(usr.permissoes || cfg.permissoes_usuarios?.[usr.id], usr.perfil),
+    };
   },
 
   async saveUsuario(usuario: Usuario): Promise<Usuario> {
     const supabase = requireDatabase();
-    const { error } = await supabase.from('usuarios').upsert(usuario);
-    if (error) throw new Error(`Erro ao gravar usuário no Supabase: ${error.message}`);
-    return usuario;
+    const permissoesNormalizadas = normalizarPermissoes(usuario.permissoes, usuario.perfil);
+    const usuarioComPermissoes: Usuario = {
+      ...usuario,
+      permissoes: permissoesNormalizadas,
+    };
+
+    // Camada de persistência garantida em configuracoes.config.permissoes_usuarios
+    const cfgRes = await supabase.from('configuracoes').select('*').eq('id', 'global').maybeSingle();
+    if (!cfgRes.error) {
+      const cfgAtual = (cfgRes.data?.config as SistemaConfig | undefined) || { ...INITIAL_CONFIG };
+      const novoCfg: SistemaConfig = {
+        ...cfgAtual,
+        permissoes_usuarios: {
+          ...(cfgAtual.permissoes_usuarios || {}),
+          [usuarioComPermissoes.id]: permissoesNormalizadas,
+        },
+      };
+      const cfgSave = await supabase.from('configuracoes').upsert({ id: 'global', config: novoCfg });
+      if (cfgSave.error) {
+        throw new Error(`Erro ao gravar permissões de usuário nas configurações: ${cfgSave.error.message}`);
+      }
+    }
+
+    const { error } = await supabase.from('usuarios').upsert(usuarioComPermissoes);
+    if (error) {
+      if (
+        (error.message && error.message.includes('permissoes')) ||
+        error.code === 'PGRST204'
+      ) {
+        const usuarioSemColuna = { ...usuarioComPermissoes };
+        delete (usuarioSemColuna as Record<string, unknown>).permissoes;
+        const retry = await supabase.from('usuarios').upsert(usuarioSemColuna);
+        if (retry.error) {
+          throw new Error(`Erro ao regravar usuário no Supabase: ${retry.error.message}`);
+        }
+        return usuarioComPermissoes;
+      }
+      throw new Error(`Erro ao gravar usuário no Supabase: ${error.message}`);
+    }
+    return usuarioComPermissoes;
   },
 
   async deleteUsuario(id: string): Promise<boolean> {

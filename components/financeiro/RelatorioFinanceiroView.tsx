@@ -12,6 +12,7 @@ import {
   exportarRelatorioExcel,
 } from '@/lib/financeiro';
 import { usePrint } from '@/lib/printContext';
+import { podeAcessarRelatorioGeral } from '@/lib/permissions';
 import { UnifiedRelatorioFinanceiroPrint } from './UnifiedRelatorioFinanceiroPrint';
 import { UnifiedPrintToolbar } from '../documents/unified/UnifiedPrintToolbar';
 import {
@@ -39,16 +40,21 @@ import {
 
 interface RelatorioFinanceiroViewProps {
   currentUser: Usuario;
+  modo?: 'emissor' | 'geral';
   onVisualizarDocumento?: (doc: Documento) => void;
   onNovoReciboMedico?: () => void;
 }
 
 export function RelatorioFinanceiroView({
   currentUser,
+  modo,
   onVisualizarDocumento,
   onNovoReciboMedico,
 }: RelatorioFinanceiroViewProps) {
   const isAdmin = currentUser.perfil === 'admin';
+  const podeGeral = podeAcessarRelatorioGeral(currentUser);
+  const isVisaoGeral = modo ? modo === 'geral' : isAdmin;
+  const acessoNegadoGeral = isVisaoGeral && !podeGeral;
   const { setActivePrintItem, imprimirItem } = usePrint();
 
   // Dados do storage
@@ -84,7 +90,7 @@ export function RelatorioFinanceiroView({
   });
   const [formaPagamentoFiltro, setFormaPagamentoFiltro] = useState<string>('TODAS');
   const [busca, setBusca] = useState<string>('');
-  const [emissorFiltro, setEmissorFiltro] = useState<string>(isAdmin ? 'TODOS' : currentUser.id);
+  const [emissorFiltro, setEmissorFiltro] = useState<string>(isVisaoGeral ? 'TODOS' : currentUser.id);
   const [empresaFiltro, setEmpresaFiltro] = useState<string>('TODAS');
   const [incluirCancelados, setIncluirCancelados] = useState<boolean>(false);
   const [orientacao, setOrientacao] = useState<'retrato' | 'paisagem'>('retrato');
@@ -133,7 +139,7 @@ export function RelatorioFinanceiroView({
     aplicarAtalhoData('mes');
     setFormaPagamentoFiltro('TODAS');
     setBusca('');
-    setEmissorFiltro(isAdmin ? 'TODOS' : currentUser.id);
+    setEmissorFiltro(isVisaoGeral ? 'TODOS' : currentUser.id);
     setEmpresaFiltro('TODAS');
     setIncluirCancelados(false);
   };
@@ -144,13 +150,13 @@ export function RelatorioFinanceiroView({
 
   const itensFiltrados = useMemo(() => {
     return todosItensAnaliticos.filter((item) => {
-      // Regra de Permissão da Área do Emissor vs Admin:
-      if (!isAdmin && item.emissorId !== currentUser.id) {
+      // Regra de Permissão da Área do Emissor vs Visão Geral:
+      if (!isVisaoGeral && item.emissorId !== currentUser.id) {
         return false;
       }
 
-      // Filtro de Emissor (para Admin)
-      if (isAdmin && emissorFiltro !== 'TODOS' && item.emissorId !== emissorFiltro) {
+      // Filtro de Emissor (para Visão Geral)
+      if (isVisaoGeral && emissorFiltro !== 'TODOS' && item.emissorId !== emissorFiltro) {
         return false;
       }
 
@@ -210,7 +216,7 @@ export function RelatorioFinanceiroView({
     });
   }, [
     todosItensAnaliticos,
-    isAdmin,
+    isVisaoGeral,
     currentUser.id,
     emissorFiltro,
     empresaFiltro,
@@ -301,6 +307,20 @@ export function RelatorioFinanceiroView({
     }
   };
 
+  if (acessoNegadoGeral) {
+    return (
+      <div className="p-8 max-w-2xl mx-auto">
+        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center space-y-2">
+          <AlertTriangle className="w-8 h-8 text-red-600 mx-auto" />
+          <h2 className="text-sm font-bold text-red-900">Acesso Bloqueado</h2>
+          <p className="text-xs text-red-700">
+            Você não possui permissão para acessar o Relatório Financeiro Geral. Solicite liberação ao Administrador.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* 1. TOPO: Título, Contexto e Botões de Ação */}
@@ -312,10 +332,10 @@ export function RelatorioFinanceiroView({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold tracking-tight text-slate-900">
-                RELATÓRIO FINANCEIRO • RECIBOS MÉDICOS
+                {isVisaoGeral ? 'RELATÓRIO FINANCEIRO GERAL • RECIBOS MÉDICOS' : 'RELATÓRIO FINANCEIRO • RECIBOS MÉDICOS'}
               </h1>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                {isAdmin ? 'Visão Consolidada Admin' : 'Área do Emissor'}
+                {isAdmin ? 'Visão Consolidada Admin' : isVisaoGeral ? 'Relatório Financeiro Geral' : 'Área do Emissor'}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -488,7 +508,7 @@ export function RelatorioFinanceiroView({
             <label className="block text-[11px] font-bold text-slate-700 mb-1">
               Emissor Responsável
             </label>
-            {isAdmin ? (
+            {isVisaoGeral ? (
               <select
                 value={emissorFiltro}
                 onChange={(e) => setEmissorFiltro(e.target.value)}
@@ -509,7 +529,7 @@ export function RelatorioFinanceiroView({
           </div>
 
           {/* Empresa / Filial */}
-          {isAdmin ? (
+          {isVisaoGeral ? (
             <div className="lg:col-span-2">
               <label className="block text-[11px] font-bold text-slate-700 mb-1">
                 Empresa / Filial
@@ -561,7 +581,7 @@ export function RelatorioFinanceiroView({
           </div>
 
           <div className="sm:col-span-4 lg:col-span-3 flex items-center justify-between sm:justify-end gap-3">
-            {isAdmin && (
+            {isVisaoGeral && (
               <label className="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -863,7 +883,7 @@ export function RelatorioFinanceiroView({
                           <div className="font-medium text-slate-800 truncate max-w-[160px]">
                             {item.emissorNome}
                           </div>
-                          {isAdmin && item.empresaNome && (
+                          {isVisaoGeral && item.empresaNome && (
                             <div className="text-[10px] text-slate-400 truncate max-w-[160px]">
                               {item.empresaNome}
                             </div>

@@ -28,7 +28,9 @@ import {
  Sparkles,
  RotateCcw,
  Plus,
+ ShieldAlert,
 } from 'lucide-react';
+import { podeEmitirReciboMedico } from '@/lib/permissions';
 import { usePrint } from '@/lib/printContext';
 import { UnifiedPrintToolbar } from './unified/UnifiedPrintToolbar';
 import { UnifiedReciboMedicoPrint } from './unified/UnifiedReciboMedicoPrint';
@@ -208,6 +210,10 @@ export function NovoReciboMedicoModal({
 
  const handleEmitir = () => {
  if (isSubmitting) return;
+ if (!podeEmitirReciboMedico(currentUser)) {
+   setErro('Você não possui permissão para emitir ou editar Recibo Médico.');
+   return;
+ }
  setErro(null);
  if (!handleValidar()) return;
 
@@ -421,6 +427,31 @@ export function NovoReciboMedicoModal({
  ]);
 
  if (!isOpen) return null;
+
+ if (!podeEmitirReciboMedico(currentUser)) {
+   return (
+     <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+       <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-md w-full p-6 text-center space-y-4">
+         <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+           <ShieldAlert className="w-6 h-6" />
+         </div>
+         <div>
+           <h3 className="text-sm font-bold text-slate-900">Acesso não autorizado</h3>
+           <p className="text-xs text-slate-600 mt-1">
+             Seu usuário não possui permissão para emitir ou editar Recibos Médicos. Solicite liberação ao Administrador.
+           </p>
+         </div>
+         <button
+           type="button"
+           onClick={onClose}
+           className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+         >
+           Fechar
+         </button>
+       </div>
+     </div>
+   );
+ }
 
  return (
  <div className={`fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto ${

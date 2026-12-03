@@ -4,6 +4,15 @@ import React from 'react';
 import { Usuario, Documento, Empresa } from '@/lib/types';
 import { StorageService } from '@/lib/storage';
 import { formatarMoeda, formatarDataBr, mascaraCnpj } from '@/lib/masks';
+import {
+  podeAcessarCadastroEmpresas,
+  podeAcessarRelatorioGeral,
+  podeEmitirRdc,
+  podeEmitirReciboComum,
+  podeEmitirReciboMedico,
+  podeEmitirTipoDocumento,
+  usuarioPodeGerenciarEmpresa,
+} from '@/lib/permissions';
 import { FileText, PlusCircle, ArrowUpRight, Eye, Printer, FolderOpen, Building2, HeartPulse, Edit3, FileSpreadsheet } from 'lucide-react';
 
 interface EmissorDashboardProps {
@@ -16,6 +25,7 @@ interface EmissorDashboardProps {
  onVerTodosDocumentos: () => void;
  onIrParaEmpresas?: () => void;
  onIrParaRelatorioFinanceiro?: () => void;
+ onIrParaRelatorioFinanceiroGeral?: () => void;
 }
 
 export function EmissorDashboard({
@@ -28,9 +38,18 @@ export function EmissorDashboard({
  onVerTodosDocumentos,
  onIrParaEmpresas,
  onIrParaRelatorioFinanceiro,
+ onIrParaRelatorioFinanceiroGeral,
 }: EmissorDashboardProps) {
+ const podeMedico = podeEmitirReciboMedico(currentUser);
+ const podeRecibo = podeEmitirReciboComum(currentUser);
+ const podeRdc = podeEmitirRdc(currentUser);
+ const podeRelGeral = podeAcessarRelatorioGeral(currentUser);
+ const podeEmpresas = podeAcessarCadastroEmpresas(currentUser);
  const todosDocs = StorageService.getDocumentos();
  const empresas = StorageService.getEmpresas();
+ const empresasVisiveisCount = empresas.filter((e) =>
+  usuarioPodeGerenciarEmpresa(currentUser, e.id)
+ ).length;
 
  // Filtrar documentos emitidos por este usuário (ou todos se for admin)
  const meusDocs = todosDocs.filter(
@@ -77,13 +96,24 @@ export function EmissorDashboard({
  </button>
  )}
 
- {onIrParaEmpresas && (
+ {podeRelGeral && onIrParaRelatorioFinanceiroGeral && (
+ <button
+ onClick={onIrParaRelatorioFinanceiroGeral}
+ className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors shadow-2xs"
+ title="Acessar Relatório Financeiro Geral Consolidado"
+ >
+ <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" />
+ <span>Relatório Financeiro Geral</span>
+ </button>
+ )}
+
+ {podeEmpresas && onIrParaEmpresas && (
  <button
  onClick={onIrParaEmpresas}
  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors shadow-2xs"
  >
  <Building2 className="w-3.5 h-3.5 text-slate-600 " />
- <span>Cadastrar Empresas ({empresas.length})</span>
+ <span>Cadastrar Empresas ({empresasVisiveisCount})</span>
  </button>
  )}
 
@@ -105,7 +135,7 @@ export function EmissorDashboard({
 
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
  {/* Card Recibo Médico */}
- {onOpenNovoReciboMedico && (
+ {podeMedico && onOpenNovoReciboMedico && (
  <button
  onClick={onOpenNovoReciboMedico}
  className="group text-left p-5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-xl transition-all shadow-xs hover:shadow-sm flex flex-col justify-between"
@@ -130,6 +160,7 @@ export function EmissorDashboard({
  )}
 
  {/* Card Novo Recibo */}
+ {podeRecibo && (
  <button
  onClick={onOpenNovoRecibo}
  className="group text-left p-5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl transition-all shadow-xs hover:shadow-sm flex flex-col justify-between"
@@ -151,8 +182,10 @@ export function EmissorDashboard({
  </p>
  </div>
  </button>
+ )}
 
  {/* Card Novo RDC */}
+ {podeRdc && (
  <button
  onClick={onOpenNovoRdc}
  className="group text-left p-5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-blue-300 rounded-xl transition-all shadow-xs hover:shadow-sm flex flex-col justify-between"
@@ -174,9 +207,35 @@ export function EmissorDashboard({
  </p>
  </div>
  </button>
+ )}
+
+ {/* Card Relatório Financeiro Geral (quando autorizado) */}
+ {podeRelGeral && onIrParaRelatorioFinanceiroGeral && (
+ <button
+ onClick={onIrParaRelatorioFinanceiroGeral}
+ className="group text-left p-5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-blue-500 rounded-xl transition-all shadow-xs hover:shadow-sm flex flex-col justify-between"
+ >
+ <div className="flex items-start justify-between mb-3">
+ <div className="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-bold group-hover:scale-105 transition-transform">
+ <FileSpreadsheet className="w-6 h-6 text-blue-600" />
+ </div>
+ <span className="text-xs font-semibold text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+ Acessar <ArrowUpRight className="w-3.5 h-3.5" />
+ </span>
+ </div>
+ <div>
+ <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-950">
+ RELATÓRIO FINANCEIRO GERAL
+ </h3>
+ <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+ Visão consolidada geral de recibos médicos, filtros por emissor e exportação.
+ </p>
+ </div>
+ </button>
+ )}
 
  {/* Card Cadastro de Empresa */}
- {onIrParaEmpresas && (
+ {podeEmpresas && onIrParaEmpresas && (
  <button
  onClick={onIrParaEmpresas}
  className="group text-left p-5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-amber-300 rounded-xl transition-all shadow-xs hover:shadow-sm flex flex-col justify-between"
@@ -327,7 +386,7 @@ export function EmissorDashboard({
  <Eye className="w-3 h-3 text-slate-500 " />
  <span>Visualizar</span>
  </button>
- {onEditarDocumento && doc.status !== 'cancelado' && (
+ {onEditarDocumento && doc.status !== 'cancelado' && podeEmitirTipoDocumento(currentUser, doc.tipo) && (
  <button
  onClick={() => onEditarDocumento(doc)}
  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors"
