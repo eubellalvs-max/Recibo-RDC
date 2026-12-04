@@ -1,25 +1,32 @@
-import type {Metadata} from 'next';
-import './globals.css'; // Global styles
+import type { Metadata } from 'next';
+import './globals.css';
 import { ThemeProvider } from '@/lib/theme';
 
 export const metadata: Metadata = {
-  title: 'Sistema de Emissão de Recibos e RDC',
-  description: 'Sistema completo para emissão e gestão de Recibos e RDC com preenchimento automático por extenso, controle de empresas, numeração sequencial e perfis de Administrador e Emissor.',
+  title: 'ABEAS | Sistema de Recibos & RDC',
+  description:
+    'Plataforma institucional ABEAS para emissão e gestão de Recibos, Recibos Médicos e RDC com preenchimento automático por extenso, controle de empresas e numeração sequencial.',
   openGraph: {
-    title: 'Sistema de Emissão de Recibos e RDC',
-    description: 'Sistema completo para emissão e gestão de Recibos e RDC com preenchimento automático por extenso, controle de empresas, numeração sequencial e perfis de Administrador e Emissor.',
+    title: 'ABEAS | Sistema de Recibos & RDC',
+    description:
+      'Plataforma institucional ABEAS para emissão e gestão de Recibos, Recibos Médicos e RDC com preenchimento automático por extenso, controle de empresas e numeração sequencial.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sistema de Emissão de Recibos e RDC',
-    description: 'Sistema completo para emissão e gestão de Recibos e RDC com preenchimento automático por extenso, controle de empresas, numeração sequencial e perfis de Administrador e Emissor.',
+    title: 'ABEAS | Sistema de Recibos & RDC',
+    description:
+      'Plataforma institucional ABEAS para emissão e gestão de Recibos, Recibos Médicos e RDC com preenchimento automático por extenso, controle de empresas e numeração sequencial.',
   },
 };
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className="light" style={{ colorScheme: 'light' }}>
+    <html
+      lang="pt-BR"
+      className="light"
+      style={{ colorScheme: 'light' }}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -27,10 +34,8 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
           }}
         />
       </head>
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+      <body className="min-h-screen bg-[#f4f7fb] text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

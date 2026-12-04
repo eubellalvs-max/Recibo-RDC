@@ -84,8 +84,8 @@ export function DocumentViewerModal({
  if (!isOpen || !documento) return null;
 
  return (
- <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto print-modal-overlay">
- <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-4xl w-full my-4 flex flex-col max-h-[94vh] transition-colors print-modal-content">
+ <div className="fixed inset-0 z-50 bg-[#051c48]/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto print-modal-overlay">
+ <div className="bg-white border border-slate-200/90 rounded-2xl shadow-2xl max-w-4xl w-full my-4 flex flex-col max-h-[94vh] transition-colors print-modal-content">
  {/* Barra Superior de Ações Unificada */}
  <div className="no-print relative">
  <UnifiedPrintToolbar
@@ -103,17 +103,17 @@ export function DocumentViewerModal({
 
  {/* Banner de Auditoria de Edição / Correção */}
  {documento.updated_at && documento.status !== 'cancelado' && (
- <div className="no-print bg-blue-50 border-b border-blue-200 px-6 py-2 text-xs text-blue-900 flex items-center justify-between shrink-0">
+ <div className="no-print bg-[#1366e8]/5 border-b border-[#1366e8]/20 px-6 py-2.5 text-xs text-[#082760] flex flex-wrap items-center justify-between gap-2 shrink-0">
  <div className="flex items-center gap-2">
- <span className="font-bold uppercase tracking-wider text-[10px] bg-blue-200 text-blue-900 px-2 py-0.5 rounded">
+ <span className="font-bold uppercase tracking-wider text-[10px] bg-[#1366e8]/15 text-[#1366e8] px-2 py-0.5 rounded-md">
  DOCUMENTO CORRIGIDO / EDITADO
  </span>
- <span className="text-[11px] text-blue-800">
+ <span className="text-[11px] text-[#082760]/80">
  Última alteração em <b>{new Date(documento.updated_at).toLocaleString('pt-BR')}</b> por <b>{documento.usuario_edicao_nome || 'Operador'}</b>
  </span>
  </div>
  {documento.historico_edicoes && documento.historico_edicoes[0]?.detalhes && (
- <span className="text-[10px] text-blue-700 italic truncate max-w-sm" title={documento.historico_edicoes[0].detalhes}>
+ <span className="text-[10px] text-[#1366e8] italic truncate max-w-sm" title={documento.historico_edicoes[0].detalhes}>
  &ldquo;{documento.historico_edicoes[0].detalhes}&rdquo;
  </span>
  )}
@@ -125,7 +125,7 @@ export function DocumentViewerModal({
  <div className="no-print bg-red-50 border-b border-red-200 px-6 py-2.5 text-xs text-red-800 flex items-start gap-2.5 shrink-0">
  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
  <div className="leading-tight">
- <span className="font-bold uppercase tracking-wider text-red-700 ">DOCUMENTO CANCELADO</span>
+ <span className="font-bold uppercase tracking-wider text-red-700">DOCUMENTO CANCELADO</span>
  <div className="text-[11px] text-red-600 mt-0.5">
  <span>Data do Cancelamento: <b>{documento.data_cancelamento ? new Date(documento.data_cancelamento).toLocaleString('pt-BR') : 'Não registrada'}</b></span>
  <span className="mx-2">•</span>
@@ -141,7 +141,7 @@ export function DocumentViewerModal({
  )}
 
  {/* Conteúdo com Scroll na tela e formatado para papel timbrado */}
- <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-100 flex justify-center transition-colors print:bg-transparent print:p-0 print:m-0 print:block print:overflow-visible">
+ <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-100/90 flex justify-center transition-colors print:bg-transparent print:p-0 print:m-0 print:block print:overflow-visible">
  <div className="print-document w-full flex justify-center">
  {isRdc && rdc ? (
  <UnifiedRdcPrint

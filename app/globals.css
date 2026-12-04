@@ -1,15 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 /* Desativa completamente o Dark Mode para que o Tailwind v4 não use @media (prefers-color-scheme: dark) */
 @custom-variant dark (&:where(.theme-dark-disabled-never-match));
 
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
   color-scheme: light !important;
+  --abeas-navy-950: #051c48;
+  --abeas-navy-900: #082760;
+  --abeas-navy-800: #0d357e;
+  --abeas-royal-600: #1366e8;
+  --abeas-royal-700: #0d52c2;
+  --abeas-teal-600: #0c8a82;
+  --abeas-canvas: #f4f7fb;
+  --abeas-surface: #ffffff;
 }
 
 html, body {
-  background-color: #f8fafc;
+  background-color: #f4f7fb;
   color: #0f172a;
+}
+
+@media screen {
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #eef2f7;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
 }
 
 /* =========================================================================

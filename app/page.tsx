@@ -12,7 +12,7 @@ import {
   podeEmitirReciboMedico,
   podeEmitirTipoDocumento,
 } from '@/lib/permissions';
-import { ShieldAlert, X } from 'lucide-react';
+import { ShieldAlert, X, Lock } from 'lucide-react';
 import { LoginView } from '@/components/auth/LoginView';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -42,6 +42,8 @@ export default function Home() {
     return StorageService.getCurrentUser();
   });
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [, setSyncTick] = useState(0);
   const [avisoAcessoNegado, setAvisoAcessoNegado] = useState<string | null>(null);
 
@@ -296,45 +298,53 @@ export default function Home() {
 
   return (
     <PrintProvider>
-      <div id="system-app-root" className="min-h-screen bg-slate-100 flex flex-col font-sans text-slate-900 transition-colors">
-        {/* Top Bar seguindo o Top Bar Contract */}
-        <Navbar
+      <div id="system-app-root" className="min-h-screen bg-[#f4f7fb] flex font-sans text-slate-900">
+        {/* Barra Lateral Integral com identidade institucional ABEAS */}
+        <Sidebar
           user={currentUser}
           currentTab={currentTab}
           onSelectTab={handleSelectTab}
           onOpenNovoRecibo={handleAbrirNovoRecibo}
           onOpenNovoRdc={handleAbrirNovoRdc}
           onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
-          onLogout={handleLogout}
+          collapsed={sidebarCollapsed}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        <div className="flex-1 flex overflow-hidden no-print">
-          {/* Barra Lateral com navegação estrita por perfil e permissões */}
-          <Sidebar
+        {/* Coluna Direita: Cabeçalho + Conteúdo Principal + Rodapé */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-screen no-print">
+          <Navbar
             user={currentUser}
             currentTab={currentTab}
             onSelectTab={handleSelectTab}
             onOpenNovoRecibo={handleAbrirNovoRecibo}
             onOpenNovoRdc={handleAbrirNovoRdc}
             onOpenNovoReciboMedico={handleAbrirNovoReciboMedico}
+            onLogout={handleLogout}
+            sidebarCollapsed={sidebarCollapsed}
+            onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
+            onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
           />
 
           {/* Área de Conteúdo Principal */}
-          <main className="dashboard flex-1 overflow-y-auto bg-slate-50 transition-colors no-print">
+          <main className="dashboard flex-1 overflow-y-auto bg-[#f4f7fb] no-print">
             {avisoAcessoNegado && (
-              <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
-                  <span className="font-semibold">{avisoAcessoNegado}</span>
+              <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+                <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
+                    <span className="font-semibold">{avisoAcessoNegado}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAvisoAcessoNegado(null)}
+                    className="p-1 text-red-500 hover:text-red-800 rounded-lg transition-colors"
+                    aria-label="Fechar aviso"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setAvisoAcessoNegado(null)}
-                  className="p-1 text-red-500 hover:text-red-800 rounded transition-colors"
-                  aria-label="Fechar aviso"
-                >
-                  <X className="w-4 h-4" />
-                </button>
               </div>
             )}
 
@@ -428,6 +438,15 @@ export default function Home() {
               <ConfiguracoesView />
             )}
           </main>
+
+          {/* Rodapé institucional limpo */}
+          <footer className="no-print px-4 sm:px-6 lg:px-8 py-3.5 bg-white border-t border-slate-200/80 text-[11px] text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>© 2026 ABEAS – Sistema de Recibos &amp; RDC. Todos os direitos reservados.</span>
+            <span className="inline-flex items-center gap-1.5 text-slate-600 font-medium">
+              <Lock className="w-3 h-3 text-[#082760]" />
+              <span>Acesso seguro</span>
+            </span>
+          </footer>
         </div>
 
         {/* Modal: Novo Recibo ou Edição */}

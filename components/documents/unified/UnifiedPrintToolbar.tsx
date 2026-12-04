@@ -66,13 +66,13 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
   };
 
   return (
-    <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-3.5 border-b border-slate-200 bg-slate-50 rounded-t-xl shrink-0 transition-colors">
-      <div className="flex items-center gap-3">
+    <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/85 rounded-t-2xl shrink-0 transition-colors">
+      <div className="flex flex-wrap items-center gap-3">
         {isPreVisualizacao && onVoltarEdicao && (
           <button
             type="button"
             onClick={onVoltarEdicao}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#082760] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl transition-all shadow-2xs"
             title="Voltar para a edição dos dados"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -82,31 +82,31 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
 
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-900 tracking-wide uppercase">
+            <span className="text-xs font-bold text-[#082760] tracking-wide uppercase">
               {titulo}
             </span>
             {isPreVisualizacao && (
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-[#1366e8]/10 text-[#1366e8] border border-[#1366e8]/20">
                 PRÉ-VISUALIZAÇÃO FIEL
               </span>
             )}
           </div>
           {subtitulo && (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 mt-0.5">
               {subtitulo}
             </p>
           )}
         </div>
 
         {viaAtual && onChangeVia && (
-          <div className="flex items-center bg-slate-200/80 rounded-md p-0.5 text-[11px] font-medium text-slate-700 ml-2">
+          <div className="flex items-center bg-slate-200/75 rounded-xl p-0.5 text-[11px] font-medium text-slate-600 ml-1">
             <button
               type="button"
               onClick={() => onChangeVia('1')}
-              className={`px-2 py-0.5 rounded transition-colors ${
+              className={`px-2.5 py-1 rounded-lg transition-all ${
                 viaAtual === '1'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                  : ''
+                  ? 'bg-white text-[#082760] shadow-2xs font-semibold'
+                  : 'hover:text-[#082760]'
               }`}
             >
               1ª Via
@@ -114,10 +114,10 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
             <button
               type="button"
               onClick={() => onChangeVia('2')}
-              className={`px-2 py-0.5 rounded transition-colors ${
+              className={`px-2.5 py-1 rounded-lg transition-all ${
                 viaAtual === '2'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                  : ''
+                  ? 'bg-white text-[#082760] shadow-2xs font-semibold'
+                  : 'hover:text-[#082760]'
               }`}
             >
               2ª Via
@@ -126,16 +126,16 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
         )}
       </div>
 
-      <div className="flex items-center gap-2 self-end sm:self-auto">
+      <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
         {/* Botão Editar Documento (quando disponível fora do preview) */}
         {!isPreVisualizacao && onEditar && (
           <button
             type="button"
             onClick={onEditar}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1366e8] bg-[#1366e8]/10 hover:bg-[#1366e8]/15 border border-[#1366e8]/20 rounded-xl transition-all shadow-2xs"
             title="Editar este documento (mantendo o mesmo número)"
           >
-            <Edit3 className="w-3.5 h-3.5 text-blue-600" />
+            <Edit3 className="w-3.5 h-3.5 text-[#1366e8]" />
             <span>Editar</span>
           </button>
         )}
@@ -145,13 +145,13 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
           type="button"
           disabled={isPrinting}
           onClick={() => handlePrint(false)}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors shadow-2xs disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl transition-all shadow-2xs disabled:opacity-50"
           title="Imprimir documento em escala 100%"
         >
           {isPrinting ? (
-            <Loader2 className="w-3.5 h-3.5 text-slate-600 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 text-[#082760] animate-spin" />
           ) : (
-            <Printer className="w-3.5 h-3.5 text-slate-600" />
+            <Printer className="w-3.5 h-3.5 text-[#082760]" />
           )}
           <span>{isPrinting ? 'Preparando...' : 'Imprimir'}</span>
         </button>
@@ -161,13 +161,13 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
           type="button"
           disabled={isPrinting}
           onClick={() => handlePrint(true)}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors shadow-2xs disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl transition-all shadow-2xs disabled:opacity-50"
           title="Salvar como arquivo PDF fiel à impressão"
         >
           {isPrinting ? (
-            <Loader2 className="w-3.5 h-3.5 text-blue-600 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 text-[#1366e8] animate-spin" />
           ) : (
-            <FileDown className="w-3.5 h-3.5 text-blue-600" />
+            <FileDown className="w-3.5 h-3.5 text-[#1366e8]" />
           )}
           <span>{isPrinting ? 'Preparando...' : 'Salvar em PDF'}</span>
         </button>
@@ -178,7 +178,7 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
             type="button"
             disabled={isSubmitting || isPrinting}
             onClick={onConfirmarEmissao}
-            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-sm transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold text-white bg-[#082760] hover:bg-[#0d357e] rounded-xl shadow-xs transition-all disabled:opacity-50"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{isSubmitting ? (textoConfirmar ? 'Salvando...' : 'Emitindo...') : (textoConfirmar || 'Confirmar e Emitir')}</span>
@@ -190,7 +190,8 @@ export const UnifiedPrintToolbar: React.FC<UnifiedPrintToolbarProps> = ({
           <button
             type="button"
             onClick={onFechar}
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition-colors ml-1"
+            aria-label="Fechar"
+            className="p-1.5 text-slate-400 hover:text-[#082760] hover:bg-slate-200/70 rounded-xl transition-colors ml-1"
             title="Fechar"
           >
             <X className="w-5 h-5" />

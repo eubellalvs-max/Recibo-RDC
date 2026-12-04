@@ -16,6 +16,10 @@ import {
  Eye,
  FileSpreadsheet,
  ShieldAlert,
+ FileText,
+ Plane,
+ Building2,
+ Globe,
 } from 'lucide-react';
 import { podeEmitirRdc } from '@/lib/permissions';
 import { usePrint } from '@/lib/printContext';
@@ -478,13 +482,13 @@ export function NovoRdcModal({
 
  if (!podeEmitirRdc(currentUser)) {
    return (
-     <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-       <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-md w-full p-6 text-center space-y-4">
-         <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+     <div className="no-print fixed inset-0 z-50 bg-[#051c48]/55 backdrop-blur-xs flex items-center justify-center p-4">
+       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-2xl max-w-md w-full p-6 text-center space-y-4">
+         <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 border border-red-200/80 flex items-center justify-center mx-auto">
            <ShieldAlert className="w-6 h-6" />
          </div>
          <div>
-           <h3 className="text-sm font-bold text-slate-900">Acesso não autorizado</h3>
+           <h3 className="text-sm font-bold text-[#082760]">Acesso não autorizado</h3>
            <p className="text-xs text-slate-600 mt-1">
              Seu usuário não possui permissão para emitir ou editar RDC. Solicite liberação ao Administrador.
            </p>
@@ -492,7 +496,7 @@ export function NovoRdcModal({
          <button
            type="button"
            onClick={onClose}
-           className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+           className="px-4 py-2 text-xs font-semibold text-white bg-[#082760] hover:bg-[#0d357e] rounded-xl transition-colors"
          >
            Fechar
          </button>
@@ -502,10 +506,10 @@ export function NovoRdcModal({
  }
 
  return (
- <div className={`fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto ${
+ <div className={`fixed inset-0 z-50 bg-[#051c48]/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto ${
  modoPreVisualizar ? 'print-modal-overlay' : 'no-print'
  }`}>
- <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-4xl w-full my-6 flex flex-col max-h-[92vh] overflow-hidden transition-colors print-modal-content">
+ <div className="bg-white border border-slate-200/90 rounded-2xl shadow-2xl max-w-4xl w-full my-6 flex flex-col max-h-[92vh] overflow-hidden transition-colors print-modal-content">
  {/* Header do Modal / Toolbar de Pré-Visualização */}
  {modoPreVisualizar ? (
  <UnifiedPrintToolbar
@@ -523,23 +527,24 @@ export function NovoRdcModal({
  onChangeVia={setViaPrevia}
  />
  ) : (
- <div className="no-print flex items-center justify-between px-6 py-3.5 border-b border-slate-200 bg-slate-50 shrink-0">
- <div className="flex items-center gap-2.5">
- <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-sm">
- 📄
+ <div className="no-print flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/85 shrink-0">
+ <div className="flex items-center gap-3">
+ <div className="w-9 h-9 rounded-xl bg-[#1366e8]/10 text-[#1366e8] border border-[#1366e8]/20 flex items-center justify-center">
+ <FileText className="w-4.5 h-4.5" />
  </div>
  <div>
- <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+ <h2 className="text-sm font-bold text-[#082760] tracking-tight">
  {isEdicao && documentoEmEdicao ? `EDITAR RDC Nº ${documentoEmEdicao.numero}` : 'PRESTAÇÃO DE CONTAS E REEMBOLSO DE DESPESAS CORPORATIVA - RDC'}
  </h2>
- <p className="text-xs text-slate-500 ">
+ <p className="text-xs text-slate-500 mt-0.5">
  {isEdicao ? 'Correção de dados do documento com manutenção estrita do número original' : 'Modelo Oficial Institucional ABEAS - Formulário completo com controle de gastos e rateio'}
  </p>
  </div>
  </div>
  <button
  onClick={onClose}
- className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition-colors"
+ aria-label="Fechar janela"
+ className="p-1.5 text-slate-400 hover:text-[#082760] hover:bg-slate-200/70 rounded-xl transition-colors"
  >
  <X className="w-5 h-5" />
  </button>
@@ -549,11 +554,11 @@ export function NovoRdcModal({
  {/* Conteúdo Principal */}
  <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
  {isEdicao && documentoEmEdicao && !modoPreVisualizar && (
- <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 text-xs flex items-start gap-2.5">
- <AlertCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+ <div className="p-3.5 bg-[#1366e8]/5 border border-[#1366e8]/20 rounded-xl text-[#082760] text-xs flex items-start gap-2.5">
+ <AlertCircle className="w-4 h-4 text-[#1366e8] shrink-0 mt-0.5" />
  <div>
  <div className="font-bold">MODO DE EDIÇÃO ATIVO • RDC Nº {documentoEmEdicao.numero}</div>
- <div className="text-[11px] text-blue-700 mt-0.5">
+ <div className="text-[11px] text-[#082760]/80 mt-0.5">
  Você pode corrigir quaisquer informações do solicitante, despesas, itens ou dados bancários. O número original <b>{documentoEmEdicao.numero}</b> será mantido inalterado e não avançará a numeração sequencial.
  </div>
  </div>
@@ -561,21 +566,21 @@ export function NovoRdcModal({
  )}
 
  {erro && (
- <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs flex items-center gap-2">
+ <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2 font-medium">
  <AlertCircle className="w-4 h-4 shrink-0" />
  <span>{erro}</span>
  </div>
  )}
 
  {notificacaoModelo && (
- <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs flex items-center gap-2 animate-fadeIn">
- <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+ <div className="p-3.5 bg-[#0c8a82]/10 border border-[#0c8a82]/25 rounded-xl text-[#082760] text-xs flex items-center gap-2">
+ <Check className="w-4 h-4 text-[#0c8a82] shrink-0" />
  <span className="font-medium">{notificacaoModelo}</span>
  </div>
  )}
 
  {modoPreVisualizar ? (
- <div className="print-document bg-slate-100 p-4 sm:p-6 rounded-xl flex justify-center print:bg-transparent print:p-0 print:m-0 print:block print:overflow-visible">
+ <div className="print-document bg-slate-100/90 p-4 sm:p-6 rounded-xl flex justify-center print:bg-transparent print:p-0 print:m-0 print:block print:overflow-visible">
  <UnifiedRdcPrint
  dados={{
  numero: numeroRdcAuto,
@@ -614,15 +619,15 @@ export function NovoRdcModal({
  ) : (
  <form onSubmit={handleSubmit} className="space-y-5">
  {/* BLOCO: Selecionar Modelo de Despesa */}
- <div className="p-3.5 bg-blue-50/70 border border-blue-200 rounded-xl space-y-2">
+ <div className="p-4 bg-[#1366e8]/5 border border-[#1366e8]/20 rounded-2xl space-y-2.5">
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
  <div className="flex items-center gap-2">
- <Layers className="w-4 h-4 text-blue-700 " />
+ <Layers className="w-4 h-4 text-[#1366e8]" />
  <div>
- <span className="text-xs font-bold text-blue-950 uppercase tracking-wide">
+ <span className="text-xs font-bold text-[#082760] uppercase tracking-wide">
  Modelo de Despesa Pré-Configurado
  </span>
- <p className="text-[11px] text-blue-800/80 ">
+ <p className="text-[11px] text-slate-600">
  Carregue uma configuração salva no banco para preencher automaticamente os campos e despesas padrão.
  </p>
  </div>
@@ -632,10 +637,10 @@ export function NovoRdcModal({
  <button
  type="button"
  onClick={handlePreencherExemplo}
- className="px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:text-slate-900 bg-white border border-slate-200 rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
+ className="px-3 py-1.5 text-[11px] font-semibold text-[#082760] bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs"
  title="Preencher com dados de exemplo para testes rápidos"
  >
- <Sparkles className="w-3 h-3 text-amber-500" />
+ <Sparkles className="w-3.5 h-3.5 text-amber-500" />
  <span>Exemplo Rápido</span>
  </button>
  </div>
@@ -645,12 +650,12 @@ export function NovoRdcModal({
  <select
  value={modeloSelecionadoId}
  onChange={(e) => handleSelecionarModelo(e.target.value)}
- className="w-full px-3 py-2 text-xs bg-white border border-blue-300 rounded-lg text-slate-900 font-medium focus:border-blue-700 outline-none"
+ className="w-full px-3 py-2 text-xs bg-white border border-[#1366e8]/30 rounded-xl text-[#082760] font-semibold focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none"
  >
  <option value="">Selecione um Modelo de Despesa salvo para carregar...</option>
  {modelosDespesa.map((m) => (
  <option key={m.id} value={m.id}>
- 📌 {m.nome} ({m.linha_gasto === 'corporativa' ? 'Corporativa' : m.linha_gasto === 'ambas' ? 'Ambas' : 'Viagem'}) — {m.itens_padrao?.length || 0} itens padrão
+ {m.nome} ({m.linha_gasto === 'corporativa' ? 'Corporativa' : m.linha_gasto === 'ambas' ? 'Ambas' : 'Viagem'}) — {m.itens_padrao?.length || 0} itens padrão
  </option>
  ))}
  </select>
@@ -658,10 +663,10 @@ export function NovoRdcModal({
  </div>
 
  {/* 1. SEÇÃO: Informações do Solicitante da Viagem ou Despesas Corporativas */}
- <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-4 transition-colors">
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 bg-white space-y-4 shadow-2xs transition-colors">
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
  <div>
- <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+ <h3 className="text-xs font-bold text-[#082760] uppercase tracking-wide">
  1. INFORMAÇÕES DO SOLICITANTE DA VIAGEM OU DESPESAS CORPORATIVAS
  </h3>
  <p className="text-[11px] text-slate-500 mt-0.5">
@@ -670,39 +675,42 @@ export function NovoRdcModal({
  </div>
 
  {/* Seletor de Linha de Gastos */}
- <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg shrink-0">
+ <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
  <button
  type="button"
  onClick={() => setLinhaGasto('viagem')}
- className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors ${
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
  linhaGasto === 'viagem'
- ? 'bg-white text-slate-900 shadow-2xs'
- : 'text-slate-600 hover:text-slate-900 '
+ ? 'bg-white text-[#082760] shadow-2xs'
+ : 'text-slate-600 hover:text-[#082760]'
  }`}
  >
- ✈️ Viagem
+ <Plane className="w-3 h-3" />
+ <span>Viagem</span>
  </button>
  <button
  type="button"
  onClick={() => setLinhaGasto('corporativa')}
- className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors ${
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
  linhaGasto === 'corporativa'
- ? 'bg-white text-slate-900 shadow-2xs'
- : 'text-slate-600 hover:text-slate-900 '
+ ? 'bg-white text-[#082760] shadow-2xs'
+ : 'text-slate-600 hover:text-[#082760]'
  }`}
  >
- 🏢 Corporativa
+ <Building2 className="w-3 h-3" />
+ <span>Corporativa</span>
  </button>
  <button
  type="button"
  onClick={() => setLinhaGasto('ambas')}
- className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors ${
+ className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
  linhaGasto === 'ambas'
- ? 'bg-white text-slate-900 shadow-2xs'
- : 'text-slate-600 hover:text-slate-900 '
+ ? 'bg-white text-[#082760] shadow-2xs'
+ : 'text-slate-600 hover:text-[#082760]'
  }`}
  >
- 🌐 Ambas
+ <Globe className="w-3 h-3" />
+ <span>Ambas</span>
  </button>
  </div>
  </div>
@@ -717,7 +725,7 @@ export function NovoRdcModal({
  required
  value={dataPedido}
  onChange={(e) => setDataPedido(e.target.value)}
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
@@ -731,7 +739,7 @@ export function NovoRdcModal({
  value={numeroPedido}
  onChange={(e) => setNumeroPedido(e.target.value)}
  placeholder="Ex: 2026/089"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono transition-all"
  />
  </div>
 
@@ -745,7 +753,7 @@ export function NovoRdcModal({
  value={localPartida}
  onChange={(e) => setLocalPartida(e.target.value)}
  placeholder={linhaGasto === 'corporativa' ? 'Ex: Sede Central' : 'Ex: Brasília/DF'}
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
@@ -759,7 +767,7 @@ export function NovoRdcModal({
  value={destino}
  onChange={(e) => setDestino(e.target.value)}
  placeholder={linhaGasto === 'corporativa' ? 'Ex: Departamento Local' : 'Ex: São Paulo/SP'}
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
@@ -778,7 +786,7 @@ export function NovoRdcModal({
  setAssinaturaProfissional(e.target.value);
  }}
  placeholder="Ex: Lucas Oliveira"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none font-medium"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-medium transition-all"
  />
  </div>
 
@@ -792,7 +800,7 @@ export function NovoRdcModal({
  value={cpfSolicitante}
  onChange={(e) => setCpfSolicitante(mascaraCpf(e.target.value))}
  placeholder="000.000.000-00"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono tabular-nums transition-all"
  />
  </div>
 
@@ -806,7 +814,7 @@ export function NovoRdcModal({
  value={setorFuncao}
  onChange={(e) => setSetorFuncao(e.target.value)}
  placeholder="Ex: Auditor de Sistemas"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
@@ -823,14 +831,14 @@ export function NovoRdcModal({
  value={objetivoViagem}
  onChange={(e) => setObjetivoViagem(e.target.value)}
  placeholder="Descreva detalhadamente o motivo e objetivo das despesas realizadas..."
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-slate-800 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
 
  {/* 2. SEÇÃO: Informações bancária e financeira */}
- <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-3 transition-colors">
- <div className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-2">
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 bg-white space-y-3 shadow-2xs transition-colors">
+ <div className="text-xs font-bold text-[#082760] uppercase tracking-wide border-b border-slate-100 pb-2.5">
  2. INFORMAÇÕES BANCÁRIA E FINANCEIRA
  </div>
 
@@ -840,7 +848,7 @@ export function NovoRdcModal({
  Valor solicitado (Adiantamento)
  </label>
  <div className="relative">
- <span className="absolute left-2.5 top-1.5 text-xs text-slate-500 font-semibold">
+ <span className="absolute left-3 top-2 text-xs text-[#082760] font-semibold">
  R$
  </span>
  <input
@@ -848,7 +856,7 @@ export function NovoRdcModal({
  value={valorSolicitadoRaw}
  onChange={handleValorSolicitadoChange}
  placeholder="0,00"
- className="w-full pl-7 pr-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 font-bold focus:bg-white outline-none"
+ className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-[#082760] font-bold tabular-nums focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
@@ -862,7 +870,7 @@ export function NovoRdcModal({
  value={nomeBanco}
  onChange={(e) => setNomeBanco(e.target.value)}
  placeholder="Ex: Banco do Brasil"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
@@ -875,7 +883,7 @@ export function NovoRdcModal({
  value={agencia}
  onChange={(e) => setAgencia(e.target.value)}
  placeholder="Ex: 1820-1"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono transition-all"
  />
  </div>
 
@@ -888,7 +896,7 @@ export function NovoRdcModal({
  value={conta}
  onChange={(e) => setConta(e.target.value)}
  placeholder="Ex: 45.890-2"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono transition-all"
  />
  </div>
  </div>
@@ -903,7 +911,7 @@ export function NovoRdcModal({
  value={tipoConta}
  onChange={(e) => setTipoConta(e.target.value)}
  placeholder="Ex: Conta Corrente / Poupança"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
@@ -916,41 +924,41 @@ export function NovoRdcModal({
  value={chavePix}
  onChange={(e) => setChavePix(e.target.value)}
  placeholder="Ex: email@dominio.com ou CPF"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono transition-all"
  />
  </div>
  </div>
  </div>
 
  {/* 3. SEÇÃO: Descrição dos gastos */}
- <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-3 transition-colors">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 bg-white space-y-3 shadow-2xs transition-colors">
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
  <div className="flex items-center gap-3">
- <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+ <span className="text-xs font-bold text-[#082760] uppercase tracking-wide">
  3. DESCRIÇÃO DOS GASTOS
  </span>
- <span className="text-[11px] text-slate-500 ">
+ <span className="text-[11px] text-slate-500 tabular-nums">
  ({itens.length} itens cadastrados)
  </span>
  </div>
 
- <div className="flex items-center gap-3">
+ <div className="flex flex-wrap items-center gap-3">
  <div className="flex items-center gap-1.5">
- <label className="text-[11px] font-semibold text-slate-700 ">
+ <label className="text-[11px] font-semibold text-slate-700">
  Data entrega - RDC:
  </label>
  <input
  type="date"
  value={dataEntregaRdc}
  onChange={(e) => setDataEntregaRdc(e.target.value)}
- className="px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 outline-none"
+ className="px-2.5 py-1 text-xs bg-slate-50/80 border border-slate-200 rounded-lg text-slate-900 focus:border-[#1366e8] outline-none"
  />
  </div>
 
  <button
  type="button"
  onClick={handleAdicionarItem}
- className="px-2.5 py-1 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
+ className="px-3 py-1.5 text-xs font-semibold text-white bg-[#1366e8] hover:bg-[#0d52c2] rounded-xl transition-colors flex items-center gap-1 shadow-xs"
  >
  <Plus className="w-3.5 h-3.5" />
  <span>Adicionar Item</span>
@@ -959,42 +967,42 @@ export function NovoRdcModal({
  </div>
 
  {/* Tabela de Itens Editáveis */}
- <div className="overflow-x-auto border border-slate-200 rounded-lg">
+ <div className="overflow-x-auto border border-slate-200 rounded-xl">
  <table className="w-full text-left text-xs">
  <thead>
- <tr className="bg-slate-100 text-slate-700 border-b border-slate-200 ">
- <th className="px-2 py-1.5 w-32">Data</th>
- <th className="px-2 py-1.5 w-36">Tipo de Gasto</th>
- <th className="px-2 py-1.5 w-28">Tipo Doc.</th>
- <th className="px-2 py-1.5">Fornecedor / Observação / Nº Doc.</th>
- <th className="px-2 py-1.5 w-28 text-right">Valor (R$)</th>
- <th className="px-2 py-1.5 w-10 text-center">Ações</th>
+ <tr className="bg-slate-50/90 text-[#082760] border-b border-slate-200">
+ <th className="px-2.5 py-2 w-32 font-semibold">Data</th>
+ <th className="px-2.5 py-2 w-36 font-semibold">Tipo de Gasto</th>
+ <th className="px-2.5 py-2 w-28 font-semibold">Tipo Doc.</th>
+ <th className="px-2.5 py-2 font-semibold">Fornecedor / Observação / Nº Doc.</th>
+ <th className="px-2.5 py-2 w-28 text-right font-semibold">Valor (R$)</th>
+ <th className="px-2.5 py-2 w-10 text-center font-semibold">Ações</th>
  </tr>
  </thead>
- <tbody className="divide-y divide-slate-200 ">
+ <tbody className="divide-y divide-slate-100">
  {itens.length === 0 ? (
  <tr>
- <td colSpan={6} className="py-6 text-center text-xs text-slate-400 ">
+ <td colSpan={6} className="py-6 text-center text-xs text-slate-400">
  Nenhum item adicionado. Clique no botão &ldquo;+ Adicionar Item&rdquo; ou carregue um Modelo acima.
  </td>
  </tr>
  ) : (
  itens.map((it) => (
- <tr key={it.id} className="hover:bg-slate-50/50 ">
- <td className="p-1">
+ <tr key={it.id} className="hover:bg-slate-50/60">
+ <td className="p-1.5">
  <input
  type="date"
  value={it.data || ''}
  onChange={(e) => handleItemChange(it.id, 'data', e.target.value)}
- className="w-full p-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 outline-none font-mono"
+ className="w-full p-1.5 text-xs bg-slate-50/80 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none font-mono"
  title="Data da despesa"
  />
  </td>
- <td className="p-1">
+ <td className="p-1.5">
  <select
  value={it.tipo_gasto}
  onChange={(e) => handleItemChange(it.id, 'tipo_gasto', e.target.value)}
- className="w-full p-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 outline-none"
+ className="w-full p-1.5 text-xs bg-slate-50/80 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none"
  >
  {tiposGasto.map((tg) => (
  <option key={tg.codigo} value={tg.codigo}>
@@ -1003,11 +1011,11 @@ export function NovoRdcModal({
  ))}
  </select>
  </td>
- <td className="p-1">
+ <td className="p-1.5">
  <select
  value={it.tipo_doc}
  onChange={(e) => handleItemChange(it.id, 'tipo_doc', e.target.value)}
- className="w-full p-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 outline-none"
+ className="w-full p-1.5 text-xs bg-slate-50/80 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none"
  >
  {tiposDoc.map((td) => (
  <option key={td.codigo} value={td.codigo}>
@@ -1016,16 +1024,16 @@ export function NovoRdcModal({
  ))}
  </select>
  </td>
- <td className="p-1">
+ <td className="p-1.5">
  <input
  type="text"
  value={it.descricao}
  onChange={(e) => handleItemChange(it.id, 'descricao', e.target.value)}
  placeholder="Ex: Restaurante Central - Almoço diretoria - NF 982"
- className="w-full p-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 outline-none"
+ className="w-full p-1.5 text-xs bg-slate-50/80 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none"
  />
  </td>
- <td className="p-1">
+ <td className="p-1.5">
  <input
  type="number"
  step="0.01"
@@ -1033,14 +1041,14 @@ export function NovoRdcModal({
  value={it.valor === 0 ? '' : it.valor}
  onChange={(e) => handleItemChange(it.id, 'valor', e.target.value)}
  placeholder="0,00"
- className="w-full p-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 outline-none font-mono text-right"
+ className="w-full p-1.5 text-xs bg-slate-50/80 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none font-mono tabular-nums text-right"
  />
  </td>
- <td className="p-1 text-center">
+ <td className="p-1.5 text-center">
  <button
  type="button"
  onClick={() => handleRemoverItem(it.id)}
- className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors"
+ className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
  title="Remover item"
  >
  <Trash2 className="w-3.5 h-3.5" />
@@ -1055,67 +1063,67 @@ export function NovoRdcModal({
  </div>
 
  {/* 4. SEÇÃO: Totais e Fechamento Financeiro */}
- <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-3 transition-colors">
- <div className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-2">
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 bg-white space-y-3 shadow-2xs transition-colors">
+ <div className="text-xs font-bold text-[#082760] uppercase tracking-wide border-b border-slate-100 pb-2.5">
  4. TOTAIS E FECHAMENTO FINANCEIRO
  </div>
 
- <div className="space-y-1.5 text-xs text-slate-800 ">
- <div className="flex justify-between items-center py-1 border-b border-slate-100 ">
+ <div className="space-y-1.5 text-xs text-slate-800">
+ <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
  <span className="font-semibold">Total das Despesas:</span>
- <span className="font-mono font-bold text-sm text-slate-900 ">
+ <span className="font-mono font-bold text-sm text-[#082760] tabular-nums">
  {formatarMoeda(totalDespesas)}
  </span>
  </div>
 
- <div className="flex justify-between items-center py-1 border-b border-slate-100 ">
+ <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
  <span>Valor recebido de adiantamento:</span>
- <span className="font-mono font-semibold">
+ <span className="font-mono font-semibold tabular-nums">
  {formatarMoeda(valorSolicitado)}
  </span>
  </div>
 
- <div className="flex justify-between items-center py-1 border-b border-slate-100 ">
+ <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
  <div>
  <span className="font-semibold">Saldo devolução/ressarcimento:</span>
- <div className="text-[10px] text-slate-400 ">
+ <div className="text-[10px] text-slate-400">
  (Saldo negativo, a receber. Saldo positivo, devolver na conta de origem)
  </div>
  </div>
  <span
- className={`font-mono font-bold text-xs ${
+ className={`font-mono font-bold text-xs tabular-nums ${
  saldoDevolucao < 0
- ? 'text-blue-600 '
+ ? 'text-[#1366e8]'
  : saldoDevolucao > 0
- ? 'text-amber-600 '
- : 'text-slate-700 '
+ ? 'text-amber-600'
+ : 'text-slate-700'
  }`}
  >
  {formatarMoeda(saldoDevolucao)}
  </span>
  </div>
 
- <div className="flex justify-between items-center py-2 bg-blue-50/70 px-3 rounded-lg">
- <span className="font-bold text-blue-900 ">
+ <div className="flex justify-between items-center py-2.5 bg-[#1366e8]/5 border border-[#1366e8]/20 px-3.5 rounded-xl">
+ <span className="font-bold text-[#082760]">
  {saldoDevolucao < 0
  ? 'Valor a ressarcir na conta do solicitante:'
  : 'Valor a devolver na conta de origem:'}
  </span>
- <span className="font-mono font-bold text-blue-900 text-sm">
+ <span className="font-mono font-bold text-[#082760] text-sm tabular-nums">
  {formatarMoeda(saldoDevolucao < 0 ? valorARessarcir : saldoDevolucao)}
  </span>
  </div>
  </div>
 
  {/* Aviso Obrigatório em Destaque */}
- <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-center text-red-700 font-bold text-[11px] tracking-wide uppercase">
+ <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-center text-red-700 font-bold text-[11px] tracking-wide uppercase">
  DESPESAS COM BEBIDAS ALCOÓLICAS, GASTOS NÃO PRÉ ACORDADOS COM DIRETORIA, NÃO SERÃO REEMBOLSADOS.
  </div>
  </div>
 
  {/* 5. SEÇÃO: Assinaturas e aprovação das despesas */}
- <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-3 transition-colors">
- <div className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-2">
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 bg-white space-y-3 shadow-2xs transition-colors">
+ <div className="text-xs font-bold text-[#082760] uppercase tracking-wide border-b border-slate-100 pb-2.5">
  5. ASSINATURAS E APROVAÇÃO DAS DESPESAS
  </div>
 
@@ -1128,7 +1136,7 @@ export function NovoRdcModal({
  type="text"
  value={assinaturaProfissional}
  onChange={(e) => setAssinaturaProfissional(e.target.value)}
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none transition-all"
  />
  </div>
 
@@ -1141,7 +1149,7 @@ export function NovoRdcModal({
  value={diretoriaDireta}
  onChange={(e) => setDiretoriaDireta(e.target.value)}
  placeholder="Ex: Carlos Eduardo Silva"
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none transition-all"
  />
  </div>
 
@@ -1153,23 +1161,23 @@ export function NovoRdcModal({
  type="text"
  value={contabilFinanceiro}
  onChange={(e) => setContabilFinanceiro(e.target.value)}
- className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] outline-none transition-all"
  />
  </div>
  </div>
  </div>
 
  {/* Footer com Botões */}
- <div className="flex items-center justify-between pt-3 border-t border-slate-200 ">
+ <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
  <button
  type="button"
  onClick={onClose}
- className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+ className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors"
  >
  Cancelar
  </button>
 
- <div className="flex items-center gap-2">
+ <div className="flex flex-wrap items-center gap-2">
  <button
  type="button"
  onClick={() => {
@@ -1177,18 +1185,18 @@ export function NovoRdcModal({
  setModoPreVisualizar(true);
  }
  }}
- className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs"
+ className="px-4 py-2 text-xs font-semibold text-[#082760] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs"
  >
- <Eye className="w-3.5 h-3.5 text-blue-600 " />
+ <Eye className="w-3.5 h-3.5 text-[#1366e8]" />
  <span>PRÉ-VISUALIZAR RDC</span>
  </button>
 
  <button
  type="submit"
  disabled={isSubmitting}
- className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+ className="px-5 py-2 text-xs font-semibold text-white bg-[#082760] hover:bg-[#0d357e] disabled:opacity-50 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
  >
- <Check className="w-3.5 h-3.5 text-blue-400 " />
+ <Check className="w-3.5 h-3.5 text-[#0c8a82]" />
  <span>{isSubmitting ? (isEdicao ? 'SALVANDO...' : 'EMITINDO...') : (isEdicao ? 'SALVAR ALTERAÇÕES' : 'EMITIR RDC COM PRESTAÇÃO DE CONTAS')}</span>
  </button>
  </div>

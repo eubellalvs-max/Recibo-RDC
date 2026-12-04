@@ -454,10 +454,10 @@ export function NovoReciboMedicoModal({
  }
 
  return (
- <div className={`fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto ${
+ <div className={`fixed inset-0 z-50 bg-[#051c48]/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto ${
  modoPreVisualizar ? 'print-modal-overlay' : 'no-print'
  }`}>
- <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-4xl w-full my-4 flex flex-col max-h-[94vh] transition-colors print-modal-content">
+ <div className="bg-white border border-slate-200/90 rounded-2xl shadow-2xl max-w-4xl w-full my-4 flex flex-col max-h-[94vh] transition-colors print-modal-content">
  {/* Top Header / Toolbar de Pré-Visualização */}
  {modoPreVisualizar ? (
  <UnifiedPrintToolbar
@@ -473,18 +473,18 @@ export function NovoReciboMedicoModal({
  tipoDocumento="Recibo_Medico"
  />
  ) : (
- <div className="no-print flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 rounded-t-xl shrink-0">
- <div className="flex items-center gap-2.5">
- <div className={`w-8 h-8 rounded-lg text-white flex items-center justify-center ${
- isEdicao ? 'bg-blue-600' : 'bg-emerald-600'
+ <div className="no-print flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/85 rounded-t-2xl shrink-0">
+ <div className="flex items-center gap-3">
+ <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
+ isEdicao ? 'bg-[#1366e8]/10 text-[#1366e8] border-[#1366e8]/20' : 'bg-[#0c8a82]/10 text-[#0c8a82] border-[#0c8a82]/20'
  }`}>
- <HeartPulse className="w-4 h-4" />
+ <HeartPulse className="w-4.5 h-4.5" />
  </div>
  <div>
- <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+ <h2 className="text-sm font-bold text-[#082760] tracking-tight">
  {isEdicao && documentoEmEdicao ? `EDITAR RECIBO MÉDICO Nº ${documentoEmEdicao.numero}` : 'EMISSÃO DE RECIBO DE PRESTAÇÃO DE SERVIÇOS MÉDICOS'}
  </h2>
- <p className="text-[11px] text-slate-500 ">
+ <p className="text-[11px] text-slate-500 mt-0.5">
  {isEdicao ? 'Correção de dados do documento com manutenção estrita do número original' : 'Modelo Oficial Institucional da ABEAS • Numeração e Extenso Automáticos'}
  </p>
  </div>
@@ -494,15 +494,16 @@ export function NovoReciboMedicoModal({
  <button
  type="button"
  onClick={() => setModoPreVisualizar(true)}
- className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 transition-colors shadow-2xs"
+ className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl border bg-white text-[#082760] border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs"
  >
- <Eye className="w-3.5 h-3.5 text-blue-600 " />
+ <Eye className="w-3.5 h-3.5 text-[#1366e8]" />
  <span>PRÉ-VISUALIZAR RECIBO</span>
  </button>
 
  <button
  onClick={onClose}
- className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition-colors"
+ aria-label="Fechar janela"
+ className="p-1.5 text-slate-400 hover:text-[#082760] hover:bg-slate-200/70 rounded-xl transition-colors"
  >
  <X className="w-5 h-5" />
  </button>
@@ -511,11 +512,11 @@ export function NovoReciboMedicoModal({
  )}
 
  {isEdicao && documentoEmEdicao && !modoPreVisualizar && (
- <div className="mx-6 mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 text-xs flex items-start gap-2.5">
- <AlertCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+ <div className="mx-6 mt-4 p-3.5 bg-[#1366e8]/5 border border-[#1366e8]/20 rounded-xl text-[#082760] text-xs flex items-start gap-2.5">
+ <AlertCircle className="w-4 h-4 text-[#1366e8] shrink-0 mt-0.5" />
  <div>
  <div className="font-bold">MODO DE EDIÇÃO ATIVO • RECIBO MÉDICO Nº {documentoEmEdicao.numero}</div>
- <div className="text-[11px] text-blue-700 mt-0.5">
+ <div className="text-[11px] text-[#082760]/80 mt-0.5">
  Você pode corrigir quaisquer informações do paciente, atendimento ou valores. O número original <b>{documentoEmEdicao.numero}</b> será mantido inalterado e não avançará a numeração sequencial.
  </div>
  </div>
@@ -524,7 +525,7 @@ export function NovoReciboMedicoModal({
 
  {/* Mensagem de Erro */}
  {erro && (
- <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs flex items-center gap-2">
+ <div className="mx-6 mt-4 p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2 font-medium">
  <AlertCircle className="w-4 h-4 shrink-0" />
  <span>{erro}</span>
  </div>
@@ -536,7 +537,7 @@ export function NovoReciboMedicoModal({
  /* ============================================================== */
  /* MODO DE PRÉ-VISUALIZAÇÃO FIEL AO DOCUMENTO IMPRESSO/PDF */
  /* ============================================================== */
- <div className="print-document bg-slate-100 p-4 sm:p-6 rounded-xl flex justify-center print:bg-transparent print:p-0 print:m-0 print:block print:overflow-visible">
+ <div className="print-document bg-slate-100/90 p-4 sm:p-6 rounded-xl flex justify-center print:bg-transparent print:p-0 print:m-0 print:block print:overflow-visible">
  <UnifiedReciboMedicoPrint
  dados={{
  numero: numeroReciboAuto,
@@ -568,38 +569,38 @@ export function NovoReciboMedicoModal({
  /* ============================================================== */
  /* FORMULÁRIO DE PREENCHIMENTO RÁPIDO & ERGONÔMICO */
  /* ============================================================== */
- <div className="space-y-6">
+ <div className="space-y-5">
  {/* 1. DADOS FIXOS DA ABEAS */}
- <div className="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4">
+ <div className="bg-[#0c8a82]/5 border border-[#0c8a82]/20 rounded-2xl p-4">
  <div className="flex items-center gap-2 mb-2">
- <Building className="w-4 h-4 text-emerald-700" />
- <span className="text-xs font-bold text-emerald-950 uppercase tracking-wide">
+ <Building className="w-4 h-4 text-[#0c8a82]" />
+ <span className="text-xs font-bold text-[#082760] uppercase tracking-wide">
  1. Dados Institucionais Fixos da ABEAS (Automáticos)
  </span>
  </div>
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-emerald-900">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#082760]">
  <div>
  <span className="font-semibold">Entidade: </span>
  <span>{ABEAS_FIXA.razao_social}</span>
  </div>
  <div>
  <span className="font-semibold">CNPJ Fixo: </span>
- <span className="font-mono font-bold">{ABEAS_FIXA.cnpj}</span>
+ <span className="font-mono font-bold tabular-nums">{ABEAS_FIXA.cnpj}</span>
  </div>
  </div>
- <div className="text-[11px] text-emerald-800 italic mt-2 pt-2 border-t border-emerald-200/60">
+ <div className="text-[11px] text-slate-600 italic mt-2 pt-2 border-t border-[#0c8a82]/15">
  &quot;{ABEAS_FIXA.texto_declaracao}&quot;
  </div>
  </div>
 
  {/* 2. DADOS DO RECIBO */}
- <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-white ">
- <div className="flex items-center justify-between pb-2 border-b border-slate-100 ">
- <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
- <Sparkles className="w-4 h-4 text-blue-600 " />
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4 bg-white shadow-2xs">
+ <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+ <div className="text-xs font-bold text-[#082760] uppercase tracking-wider flex items-center gap-2">
+ <Sparkles className="w-4 h-4 text-[#1366e8]" />
  <span>2. Dados do Recibo</span>
  </div>
- <div className="text-[11px] text-slate-600 font-medium">
+ <div className="text-[11px] text-slate-500 font-medium">
  Sequência automática e cálculo por extenso
  </div>
  </div>
@@ -607,24 +608,24 @@ export function NovoReciboMedicoModal({
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
  {/* Número Automático */}
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Recibo nº: (Automático)
  </label>
- <div className="px-3 py-2 bg-slate-100 border border-slate-300 rounded-lg text-xs font-mono font-bold text-slate-950 ">
+ <div className="px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-mono font-bold text-[#082760] tabular-nums">
  {numeroReciboAuto || 'Gerando...'}
  </div>
- <span className="text-[10px] text-slate-600 font-medium mt-1 block">
+ <span className="text-[10px] text-slate-500 mt-1 block">
  Gravado sequencialmente no sistema
  </span>
  </div>
 
  {/* Valor Manual */}
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Valor (R$) *
  </label>
  <div className="relative">
- <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-black text-slate-800 ">
+ <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-[#082760]">
  R$
  </span>
  <input
@@ -638,29 +639,29 @@ export function NovoReciboMedicoModal({
  }
  }}
  placeholder="0,00"
- className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg font-bold text-slate-950 focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl font-bold text-[#082760] tabular-nums focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
 
  {/* Data de Emissão */}
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Data de Emissão (Automática)
  </label>
  <input
  type="date"
  value={dataEmissao}
  onChange={(e) => setDataEmissao(e.target.value)}
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
 
  {/* Exibição em tempo real do Extenso */}
- <div className="p-3 bg-blue-50/70 border border-blue-200/80 rounded-lg text-xs flex items-start gap-2">
- <span className="font-bold text-blue-900 shrink-0">Valor por extenso:</span>
- <span className="text-blue-950 font-semibold italic">
+ <div className="p-3 bg-[#1366e8]/5 border border-[#1366e8]/20 rounded-xl text-xs flex items-start gap-2">
+ <span className="font-bold text-[#082760] shrink-0">Valor por extenso:</span>
+ <span className="text-[#082760] font-semibold italic">
  {valorExtenso || <span className="text-slate-400 font-normal not-italic text-[11px]">(informe o valor acima para gerar o extenso)</span>}
  </span>
  </div>
@@ -668,7 +669,7 @@ export function NovoReciboMedicoModal({
  {/* Localidade padrão */}
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Cidade
  </label>
  <input
@@ -676,11 +677,11 @@ export function NovoReciboMedicoModal({
  value={cidade}
  onChange={(e) => setCidade(e.target.value)}
  placeholder="Itapuranga"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Estado (UF)
  </label>
  <input
@@ -689,25 +690,25 @@ export function NovoReciboMedicoModal({
  value={uf}
  onChange={(e) => setUf(e.target.value.toUpperCase())}
  placeholder="GO"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-bold focus:bg-white focus:border-slate-900 outline-none uppercase font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-bold focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none uppercase font-mono transition-all"
  />
  </div>
  </div>
  </div>
 
  {/* 3. DADOS DO PAGADOR */}
- <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-white ">
- <div className="flex items-center justify-between pb-2 border-b border-slate-100 ">
- <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
- <User className="w-4 h-4 text-emerald-600 " />
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4 bg-white shadow-2xs">
+ <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+ <div className="text-xs font-bold text-[#082760] uppercase tracking-wider flex items-center gap-2">
+ <User className="w-4 h-4 text-[#0c8a82]" />
  <span>3. Dados do Pagador</span>
  </div>
- <span className="text-[11px] text-slate-600 font-medium">Pessoa física ou jurídica pagadora</span>
+ <span className="text-[11px] text-slate-500 font-medium">Pessoa física ou jurídica pagadora</span>
  </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Nome / Razão Social *
  </label>
  <input
@@ -716,12 +717,12 @@ export function NovoReciboMedicoModal({
  value={pagadorNome}
  onChange={(e) => setPagadorNome(e.target.value)}
  placeholder="Ex: Mariana de Souza Silva"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  CPF / CNPJ *
  </label>
  <input
@@ -730,14 +731,14 @@ export function NovoReciboMedicoModal({
  value={pagadorDocumento}
  onChange={handlePagadorDocChange}
  placeholder="000.000.000-00 ou 00.000.000/0000-00"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-bold focus:bg-white focus:border-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-bold focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono tabular-nums transition-all"
  />
  </div>
  </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Telefone
  </label>
  <input
@@ -745,12 +746,12 @@ export function NovoReciboMedicoModal({
  value={pagadorTelefone}
  onChange={(e) => setPagadorTelefone(mascaraTelefone(e.target.value))}
  placeholder="(62) 99999-0000"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-bold focus:bg-white focus:border-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono tabular-nums transition-all"
  />
  </div>
 
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Endereço
  </label>
  <input
@@ -758,24 +759,24 @@ export function NovoReciboMedicoModal({
  value={pagadorEndereco}
  onChange={(e) => setPagadorEndereco(e.target.value)}
  placeholder="Ex: Av. Bernardo Sayão, 450 - Centro"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
  </div>
 
  {/* 4. DADOS DO PACIENTE */}
- <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-white ">
- <div className="flex items-center justify-between pb-2 border-b border-slate-100 ">
- <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
- <User className="w-4 h-4 text-blue-600 " />
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4 bg-white shadow-2xs">
+ <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+ <div className="text-xs font-bold text-[#082760] uppercase tracking-wider flex items-center gap-2">
+ <User className="w-4 h-4 text-[#1366e8]" />
  <span>4. Dados do Paciente</span>
  </div>
 
  <button
  type="button"
  onClick={handleCopiarPagadorParaPaciente}
- className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors"
+ className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-[#1366e8] bg-[#1366e8]/10 hover:bg-[#1366e8]/15 border border-[#1366e8]/20 rounded-xl transition-all"
  title="Preencher com os mesmos dados do Pagador"
  >
  <Copy className="w-3 h-3" />
@@ -785,7 +786,7 @@ export function NovoReciboMedicoModal({
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Nome do Paciente *
  </label>
  <input
@@ -794,12 +795,12 @@ export function NovoReciboMedicoModal({
  value={pacienteNome}
  onChange={(e) => setPacienteNome(e.target.value)}
  placeholder="Ex: Mariana de Souza Silva"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  CPF do Paciente *
  </label>
  <input
@@ -808,14 +809,14 @@ export function NovoReciboMedicoModal({
  value={pacienteCpf}
  onChange={handlePacienteCpfChange}
  placeholder="000.000.000-00"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-bold focus:bg-white focus:border-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-bold focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono tabular-nums transition-all"
  />
  </div>
  </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Telefone do Paciente
  </label>
  <input
@@ -823,12 +824,12 @@ export function NovoReciboMedicoModal({
  value={pacienteTelefone}
  onChange={(e) => setPacienteTelefone(mascaraTelefone(e.target.value))}
  placeholder="(62) 99999-0000"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-bold focus:bg-white focus:border-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono tabular-nums transition-all"
  />
  </div>
 
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Endereço do Paciente
  </label>
  <input
@@ -836,23 +837,23 @@ export function NovoReciboMedicoModal({
  value={pacienteEndereco}
  onChange={(e) => setPacienteEndereco(e.target.value)}
  placeholder="Ex: Av. Bernardo Sayão, 450 - Centro"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
  </div>
  </div>
 
  {/* 5. DETALHES DO ATENDIMENTO */}
- <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-white ">
- <div className="pb-2 border-b border-slate-100 text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
- <CreditCard className="w-4 h-4 text-emerald-600 " />
+ <div className="border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4 bg-white shadow-2xs">
+ <div className="pb-2.5 border-b border-slate-100 text-xs font-bold text-[#082760] uppercase tracking-wider flex items-center gap-2">
+ <CreditCard className="w-4 h-4 text-[#0c8a82]" />
  <span>5. Detalhes do Atendimento</span>
  </div>
 
  <div>
  <div className="flex items-center justify-between mb-1.5">
  <div>
- <label className="block text-xs font-bold text-slate-900">
+ <label className="block text-xs font-semibold text-slate-700">
  Serviços prestados *
  </label>
  <span className="text-[11px] text-slate-500">
@@ -863,7 +864,7 @@ export function NovoReciboMedicoModal({
  <button
  type="button"
  onClick={() => setServicoPrestado('')}
- className="text-[11px] text-rose-600 hover:text-rose-800 hover:underline font-medium"
+ className="text-[11px] text-red-600 hover:underline font-semibold"
  >
  Limpar campo
  </button>
@@ -876,7 +877,7 @@ export function NovoReciboMedicoModal({
  value={servicoPrestado}
  onChange={(e) => setServicoPrestado(e.target.value)}
  placeholder="Ex: Consultas médicas, Exames laboratoriais"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none resize-y"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none resize-y transition-all"
  />
 
  {/* Tags dos itens atualmente preenchidos com botão de remoção */}
@@ -890,14 +891,14 @@ export function NovoReciboMedicoModal({
  .map((item, idx) => (
  <span
  key={`${item}-${idx}`}
- className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200"
+ className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-medium bg-[#0c8a82]/10 text-[#0c8a82] border border-[#0c8a82]/20"
  >
  <span>{item}</span>
  <button
  type="button"
  onClick={() => handleRemoverItemServico(item)}
  title={`Remover ${item}`}
- className="hover:bg-emerald-200 rounded-full p-0.5 text-emerald-700 hover:text-emerald-900"
+ className="hover:bg-[#0c8a82]/20 rounded p-0.5 text-[#0c8a82]"
  >
  <X className="w-3 h-3" />
  </button>
@@ -907,8 +908,8 @@ export function NovoReciboMedicoModal({
  )}
 
  {/* Sugestões rápidas organizadas por categoria */}
- <div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
- <div className="flex items-center justify-between text-xs font-bold text-slate-800 pb-1 border-b border-slate-200/80">
+ <div className="mt-3 p-3.5 bg-slate-50/80 border border-slate-200 rounded-xl space-y-3">
+ <div className="flex items-center justify-between text-xs font-bold text-[#082760] pb-1.5 border-b border-slate-200/70">
  <span>Sugestões rápidas de serviços</span>
  <span className="text-[10px] text-slate-500 font-normal">Clique para adicionar / alternar</span>
  </div>
@@ -928,7 +929,7 @@ export function NovoReciboMedicoModal({
  key={item}
  type="button"
  onClick={() => handleToggleServico(item)}
- className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-md border transition-all ${
+ className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-xl border transition-all ${
  ativo ? cat.corBtnAtivo : cat.corBtnInativo
  }`}
  title={ativo ? `Remover ${item}` : `Adicionar ${item}`}
@@ -936,7 +937,7 @@ export function NovoReciboMedicoModal({
  {ativo ? (
  <Check className="w-3 h-3 text-white" />
  ) : (
- <Plus className="w-3 h-3 text-slate-400 group-hover:text-slate-600" />
+ <Plus className="w-3 h-3 text-slate-400" />
  )}
  <span>{item}</span>
  </button>
@@ -950,7 +951,7 @@ export function NovoReciboMedicoModal({
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Médico(a) assistente *
  </label>
  <input
@@ -959,12 +960,12 @@ export function NovoReciboMedicoModal({
  value={medicoAssistente}
  onChange={(e) => setMedicoAssistente(e.target.value)}
  placeholder="Ex: Dr(a). Nome do Médico"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  CRM *
  </label>
  <input
@@ -973,14 +974,14 @@ export function NovoReciboMedicoModal({
  value={crm}
  onChange={(e) => setCrm(e.target.value)}
  placeholder="Ex: 00000/GO"
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-bold focus:bg-white focus:border-slate-900 outline-none font-mono"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-bold focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none font-mono transition-all"
  />
  </div>
  </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Data do atendimento *
  </label>
  <input
@@ -988,12 +989,12 @@ export function NovoReciboMedicoModal({
  required
  value={dataAtendimento}
  onChange={(e) => setDataAtendimento(e.target.value)}
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
  </div>
 
  <div>
- <label className="block text-xs font-bold text-slate-900 mb-1">
+ <label className="block text-xs font-semibold text-slate-700 mb-1.5">
  Forma de pagamento *
  </label>
  <input
@@ -1002,18 +1003,18 @@ export function NovoReciboMedicoModal({
  value={formaPagamento}
  onChange={(e) => setFormaPagamento(e.target.value)}
  placeholder="Ex: Pix, Dinheiro, Cartão..."
- className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-950 font-medium focus:bg-white focus:border-slate-900 outline-none"
+ className="w-full px-3 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white focus:border-[#1366e8] focus:ring-2 focus:ring-[#1366e8]/15 outline-none transition-all"
  />
- <div className="flex flex-wrap gap-1 mt-1.5">
+ <div className="flex flex-wrap gap-1.5 mt-2">
  {formasPagamentoSugeridas.map((fp) => (
  <button
  key={fp}
  type="button"
  onClick={() => setFormaPagamento(fp)}
- className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
+ className={`text-[11px] px-2.5 py-0.5 rounded-lg border transition-colors ${
  formaPagamento === fp
- ? 'bg-emerald-600 text-white border-emerald-600 font-bold'
- : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-medium'
+ ? 'bg-[#0c8a82] text-white border-[#0c8a82] font-semibold'
+ : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 font-medium'
  }`}
  >
  {fp}
@@ -1028,32 +1029,32 @@ export function NovoReciboMedicoModal({
  </div>
 
  {/* Barra de Ações Inferior */}
- <div className="no-print flex items-center justify-between px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl shrink-0">
+ <div className="no-print flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-t border-slate-100 bg-slate-50/85 rounded-b-2xl shrink-0">
  <div className="flex items-center gap-2">
  <button
  type="button"
  onClick={onClose}
- className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-white transition-colors"
+ className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors"
  >
  Cancelar
  </button>
  <button
  type="button"
  onClick={resetForm}
- className="px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-white transition-colors flex items-center gap-1.5"
+ className="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-[#082760] bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors flex items-center gap-1.5"
  >
  <RotateCcw className="w-3.5 h-3.5" />
  <span>Limpar</span>
  </button>
  </div>
 
- <div className="flex items-center gap-3">
+ <div className="flex items-center gap-2.5">
  <button
  type="button"
  onClick={() => setModoPreVisualizar(!modoPreVisualizar)}
- className="px-4 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+ className="px-4 py-2 text-xs font-semibold text-[#082760] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs"
  >
- <Eye className="w-3.5 h-3.5" />
+ <Eye className="w-3.5 h-3.5 text-[#1366e8]" />
  <span>{modoPreVisualizar ? 'Editar Dados' : 'PRÉ-VISUALIZAR RECIBO'}</span>
  </button>
 
@@ -1061,9 +1062,9 @@ export function NovoReciboMedicoModal({
  type="button"
  disabled={isSubmitting}
  onClick={handleEmitir}
- className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 rounded-lg shadow-sm transition-colors flex items-center gap-2"
+ className="px-5 py-2 text-xs font-semibold text-white bg-[#082760] hover:bg-[#0d357e] disabled:opacity-50 rounded-xl shadow-xs transition-all flex items-center gap-2"
  >
- <Check className="w-4 h-4" />
+ <Check className="w-4 h-4 text-[#0c8a82]" />
  <span>{isSubmitting ? (isEdicao ? 'SALVANDO...' : 'EMITINDO...') : (isEdicao ? 'SALVAR ALTERAÇÕES' : 'EMITIR RECIBO')}</span>
  </button>
  </div>
